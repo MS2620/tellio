@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Copied from the Apple TV app (Vendor/tellio/Sources/Views/Theme.swift) because that file also
+// Copied from the Apple TV app (Sources/Views/Theme.swift) because that file also
 // holds tvOS-only focus code. Keep the colours in step with it.
 
 enum Theme {

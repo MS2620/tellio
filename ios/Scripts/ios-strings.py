@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Writes Resources/Localizable.xcstrings: the text only the iOS app has, in every language.
+"""Writes ios/Resources/Localizable.xcstrings: the text only the iOS app has, in every language.
 
-    Scripts/ios-strings.py
+    ios/Scripts/ios-strings.py
 
-The Apple TV app's catalog (Vendor/tellio/Resources/Localizable.xcstrings) already covers
+The Apple TV app's catalog (Resources/Localizable.xcstrings at the repository root) already covers
 most of Tellio; this adds what the iPhone and iPad screens say on top. Edit the tables below
-and run it again: Xcode isn't needed, and Scripts/localize.py builds both catalogs into the app.
+and run it again: Xcode isn't needed, and ios/Scripts/localize.py builds both catalogs into the app.
 
 Plain strings: key → (es, de, fr, pt-PT, pl).
 Plurals: key → {language: (one, other)}; Polish has (one, few, many).
@@ -210,12 +210,12 @@ PLAIN = {
         "Votre contact sert uniquement à vous répondre ; il reste privé et n'est jamais publié. Les retours n'incluent jamais vos identifiants, votre serveur ni les noms de chaînes.",
         "O seu contacto serve apenas para responder; é mantido privado e nunca é publicado. O feedback nunca inclui os seus acessos, servidor ou nomes de canais.",
         "Kontakt służy tylko do odpowiedzi; pozostaje prywatny i nigdy nie jest publikowany. Opinie nigdy nie zawierają danych logowania, serwera ani nazw kanałów."),
-    "Feedback isn't available in this build. You can open an issue at github.com/MS2620/tellio-iOS/issues instead.": (
-        "Los comentarios no están disponibles en esta versión. Puedes abrir una incidencia en github.com/MS2620/tellio-iOS/issues.",
-        "Feedback ist in diesem Build nicht verfügbar. Du kannst stattdessen ein Issue unter github.com/MS2620/tellio-iOS/issues eröffnen.",
-        "Les retours ne sont pas disponibles dans cette version. Vous pouvez ouvrir un ticket sur github.com/MS2620/tellio-iOS/issues.",
-        "O feedback não está disponível nesta versão. Pode abrir um pedido em github.com/MS2620/tellio-iOS/issues.",
-        "Opinie nie są dostępne w tej wersji. Możesz zgłosić problem na github.com/MS2620/tellio-iOS/issues."),
+    "Feedback isn't available in this build. You can open an issue at github.com/MS2620/tellio/issues instead.": (
+        "Los comentarios no están disponibles en esta versión. Puedes abrir una incidencia en github.com/MS2620/tellio/issues.",
+        "Feedback ist in diesem Build nicht verfügbar. Du kannst stattdessen ein Issue unter github.com/MS2620/tellio/issues eröffnen.",
+        "Les retours ne sont pas disponibles dans cette version. Vous pouvez ouvrir un ticket sur github.com/MS2620/tellio/issues.",
+        "O feedback não está disponível nesta versão. Pode abrir um pedido em github.com/MS2620/tellio/issues.",
+        "Opinie nie są dostępne w tej wersji. Możesz zgłosić problem na github.com/MS2620/tellio/issues."),
     "Software": ("Software", "Software", "Logiciels", "Software", "Oprogramowanie"),
     "Tap one to read its licence.": ("Toca uno para leer su licencia.", "Tippe auf einen Eintrag, um die Lizenz zu lesen.",
                                      "Touchez-en un pour lire sa licence.", "Toque num para ler a licença.",
@@ -683,7 +683,7 @@ def main():
     with open(path, "w", encoding="utf-8") as f:
         json.dump(catalog, f, ensure_ascii=False, indent=2)
         f.write("\n")
-    print("Wrote {} strings to Resources/Localizable.xcstrings".format(len(strings)))
+    print("Wrote {} strings to ios/Resources/Localizable.xcstrings".format(len(strings)))
 
 
 if __name__ == "__main__":

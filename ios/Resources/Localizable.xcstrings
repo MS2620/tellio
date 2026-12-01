@@ -2978,36 +2978,36 @@
         }
       }
     },
-    "Feedback isn't available in this build. You can open an issue at github.com/MS2620/tellio-iOS/issues instead.": {
+    "Feedback isn't available in this build. You can open an issue at github.com/MS2620/tellio/issues instead.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los comentarios no están disponibles en esta versión. Puedes abrir una incidencia en github.com/MS2620/tellio-iOS/issues."
+            "value": "Los comentarios no están disponibles en esta versión. Puedes abrir una incidencia en github.com/MS2620/tellio/issues."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Feedback ist in diesem Build nicht verfügbar. Du kannst stattdessen ein Issue unter github.com/MS2620/tellio-iOS/issues eröffnen."
+            "value": "Feedback ist in diesem Build nicht verfügbar. Du kannst stattdessen ein Issue unter github.com/MS2620/tellio/issues eröffnen."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les retours ne sont pas disponibles dans cette version. Vous pouvez ouvrir un ticket sur github.com/MS2620/tellio-iOS/issues."
+            "value": "Les retours ne sont pas disponibles dans cette version. Vous pouvez ouvrir un ticket sur github.com/MS2620/tellio/issues."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "O feedback não está disponível nesta versão. Pode abrir um pedido em github.com/MS2620/tellio-iOS/issues."
+            "value": "O feedback não está disponível nesta versão. Pode abrir um pedido em github.com/MS2620/tellio/issues."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opinie nie są dostępne w tej wersji. Możesz zgłosić problem na github.com/MS2620/tellio-iOS/issues."
+            "value": "Opinie nie są dostępne w tej wersji. Możesz zgłosić problem na github.com/MS2620/tellio/issues."
           }
         }
       }

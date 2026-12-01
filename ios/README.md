@@ -6,7 +6,7 @@
 
 <p align="center">
   A free player for your own addons and IPTV account, on iPhone and iPad.<br>
-  <b>Beta</b> · iOS and iPadOS 26 or later · <a href="https://github.com/MS2620/tellio">Tellio for Apple TV</a> · <a href="https://github.com/MS2620/tellio-iOS/releases">Download</a>
+  <b>Beta</b> · iOS and iPadOS 26 or later · <a href="https://github.com/MS2620/tellio">Tellio for Apple TV</a> · <a href="https://github.com/MS2620/tellio/releases">Download</a>
 </p>
 
 Tellio plays what **you** bring: your IPTV provider's login for live TV, and your addons for films and series. On top of that it adds artwork, a proper TV guide, sports, Trakt sync and more. It's the iPhone and iPad version of [Tellio for Apple TV](https://github.com/MS2620/tellio) and shares its code, settings and backups.
@@ -33,13 +33,15 @@ Tellio plays what **you** bring: your IPTV provider's login for live TV, and you
 
 ## Install
 
-Tellio isn't on the App Store. Each [release](https://github.com/MS2620/tellio-iOS/releases) has an unsigned **Tellio.ipa**. Install it with a sideloading tool that signs apps with your own Apple ID, such as [Sideloadly](https://sideloadly.io), [AltStore](https://altstore.io) or [SideStore](https://sidestore.io).
+Tellio isn't on the App Store. Each iPhone and iPad release (tagged `ios-build-N` on the [releases page](https://github.com/MS2620/tellio/releases)) has an unsigned **Tellio.ipa**. Install it with a sideloading tool that signs apps with your own Apple ID, such as [Sideloadly](https://sideloadly.io), [AltStore](https://altstore.io) or [SideStore](https://sidestore.io).
 
 **SideStore, AltStore and LiveContainer:** add this source to install Tellio from inside the app and get each new build as an update:
 
 ```
-https://raw.githubusercontent.com/MS2620/tellio-iOS/altstore/altstore.json
+https://raw.githubusercontent.com/MS2620/tellio/altstore/altstore-ios.json
 ```
+
+If you added the older address (`…/tellio-iOS/altstore/altstore.json`), it keeps working and lists the same builds.
 
 It lists the 10 newest builds and is updated after each one is published. The Apple TV app has its own source; see [Tellio for Apple TV](https://github.com/MS2620/tellio#install).
 
@@ -64,29 +66,27 @@ With a free Apple ID, sideloaded apps stop opening after 7 days until they're si
 ## Feedback and problems
 
 - **From the app:** Settings › About › Send feedback.
-- **On GitHub:** [open an issue](https://github.com/MS2620/tellio-iOS/issues/new). You need a GitHub account, and you can add screenshots.
+- **On GitHub:** [open an issue](https://github.com/MS2620/tellio/issues/new). You need a GitHub account, and you can add screenshots.
 - **Fix it yourself:** pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Say what you did, what happened, and your build number (in Settings › About). Please don't post logins, server addresses or addon links.
 
 ## Building from source
 
-Tellio for iPhone and iPad is a Swift package built with [xtool](https://github.com/xtool-org/xtool), so it builds on Linux (including WSL) as well as on a Mac. The shared Core and Services code comes from the Apple TV app through the `Vendor/tellio` submodule.
+Tellio for iPhone and iPad is a Swift package built with [xtool](https://github.com/xtool-org/xtool), so it builds on Linux (including WSL) as well as on a Mac. It lives in the same repository as the Apple TV and Windows apps: this `ios/` folder holds the iPhone-only code, and it uses the Apple TV app's shared Core and Services code directly. The package itself (`Package.swift`, `xtool.yml`) sits at the repository root, so build from there:
 
 ```bash
-git clone --recurse-submodules https://github.com/MS2620/tellio-iOS.git
-cd tellio-iOS
-Scripts/run.sh            # build and install on a connected, unlocked iPhone or iPad
-Scripts/package.sh release Tellio.ipa   # or just build an unsigned .ipa
+git clone https://github.com/MS2620/tellio.git
+cd tellio
+ios/Scripts/run.sh                          # build and install on a connected, unlocked iPhone or iPad
+ios/Scripts/package.sh release Tellio.ipa   # or just build an unsigned .ipa
 ```
 
-You need xtool set up and signed in with your Apple ID (`xtool setup`). Use `Scripts/run.sh` rather than `xtool dev run`, because it also embeds the Sentry framework that xtool leaves out.
-
-To pick up fixes from the Apple TV app, update the submodule: `git submodule update --remote Vendor/tellio`.
+You need xtool set up and signed in with your Apple ID (`xtool setup`). Use `ios/Scripts/run.sh` rather than `xtool dev run`, because it also embeds the Sentry framework that xtool leaves out.
 
 ### Continuous builds
 
-Every push to `main` is built by GitHub Actions ([`build.yml`](.github/workflows/build.yml)) and published as a pre-release with `Tellio.ipa` attached. Pull requests are built but not published.
+Every push to `main` that touches the iPhone app or the shared code is built by GitHub Actions ([`build-ios.yml`](../.github/workflows/build-ios.yml)) and published as an `ios-build-N` pre-release with `Tellio.ipa` attached. Pull requests are built but not published.
 
 The built-in keys come from repository secrets and are never in the code. A missing secret just leaves that feature for users to set up themselves:
 

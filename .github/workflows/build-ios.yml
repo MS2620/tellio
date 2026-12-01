@@ -1,15 +1,42 @@
-name: Build
+name: Build iPhone and iPad
 
+# Runs for the iPhone/iPad app (ios/, the root Package.swift) and for the shared code it
+# uses from the Apple TV app (Sources/Core, Sources/Services, Shared, Resources).
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "LICENSE", "docs/**"]   # text-only edits don't need a build
+    paths:
+      - "ios/**"
+      - "Sources/Core/**"
+      - "Sources/Services/**"
+      - "Shared/**"
+      - "Resources/Localizable.xcstrings"
+      - "Resources/Licenses/**"
+      - "Package.swift"
+      - "Package.resolved"
+      - "xtool.yml"
+      - "Scripts/altstore-source.py"
+      - ".github/workflows/build-ios.yml"
+      - "!**.md"
   pull_request:
+    paths:
+      - "ios/**"
+      - "Sources/Core/**"
+      - "Sources/Services/**"
+      - "Shared/**"
+      - "Resources/Localizable.xcstrings"
+      - "Resources/Licenses/**"
+      - "Package.swift"
+      - "Package.resolved"
+      - "xtool.yml"
+      - "Scripts/altstore-source.py"
+      - ".github/workflows/build-ios.yml"
+      - "!**.md"
   workflow_dispatch:
 
 # A newer push cancels the build still running for an older one.
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-ios-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -25,8 +52,6 @@ jobs:
       contents: write   # to publish the pre-release below
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: true   # Vendor/tellio: the shared code from the Apple TV app
 
       # Reuse downloaded packages (AetherEngine, FFmpeg, Sentry) and their compiled output.
       - name: Restore build cache
@@ -75,16 +100,20 @@ jobs:
           [ -n "$SCRAMBLED" ] && echo "::add-mask::$SCRAMBLED"
           echo "TMDB_TOKEN_SCRAMBLED=$SCRAMBLED" >> "$GITHUB_ENV"
 
+      # iPhone builds carry on from where the old tellio-iOS repository stopped (build 23), so
+      # existing installs and SideStore/AltStore see every new build as newer.
+      - name: Work out the build number
+        run: echo "IOS_BUILD=$(( ${{ github.run_number }} + 100 ))" >> "$GITHUB_ENV"
+
       - name: Fill built-in keys
         env:
           TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           FEEDBACK_URL: ${{ secrets.FEEDBACK_URL }}
-          BUILD_NUMBER: ${{ github.run_number }}
-        run: TMDB_TOKEN="$TMDB_TOKEN_SCRAMBLED" Scripts/fill-secrets.sh
+        run: TMDB_TOKEN="$TMDB_TOKEN_SCRAMBLED" BUILD_NUMBER="$IOS_BUILD" ios/Scripts/fill-secrets.sh
 
       - name: Build and package (unsigned)
-        run: Scripts/package.sh release Tellio-unsigned.ipa
+        run: ios/Scripts/package.sh release Tellio-unsigned.ipa
 
       # Shows what made it into the build. Never fails the build.
       - name: Check the build
@@ -127,9 +156,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="build-${{ github.run_number }}"
-          TITLE="Tellio for iPhone and iPad, build ${{ github.run_number }}"
-          git log -1 --format='%B' | grep -v -e '^Co-Authored-By:' -e '^Claude-Session:' > notes.md
+          TAG="ios-build-$IOS_BUILD"
+          TITLE="Tellio for iPhone and iPad, build $IOS_BUILD"
+          git log -1 --format='%B' > notes.md
           # The exact library versions in this build (AetherEngine's licence asks for this).
           python3 - >> notes.md <<'PY'
           import json
@@ -147,8 +176,10 @@ jobs:
             --prerelease
 
       # The AltStore-format source that SideStore, AltStore and LiveContainer read, listing the
-      # newest builds. It lives alone on the altstore branch, so its raw address always holds a
-      # complete file: https://raw.githubusercontent.com/MS2620/tellio-iOS/altstore/altstore.json
+      # newest builds. It lives on the altstore branch (next to the Apple TV one), so its raw
+      # address always holds a complete file:
+      # https://raw.githubusercontent.com/MS2620/tellio/altstore/altstore-ios.json
+      # The old address in the tellio-iOS repository copies it, so existing users keep updating.
       - name: Update the AltStore source
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
@@ -160,8 +191,12 @@ jobs:
             git worktree add --detach feed
             git -C feed switch --orphan altstore
           fi
-          python3 Scripts/altstore-source.py ios Tellio.ipa "build-${{ github.run_number }}" notes.md \
-            feed/altstore.json feed/altstore.json
-          git -C feed add altstore.json
-          git -C feed commit -q -m "altstore.json for build ${{ github.run_number }}"
-          git -C feed push origin altstore
+          python3 Scripts/altstore-source.py ios Tellio.ipa "ios-build-$IOS_BUILD" notes.md \
+            feed/altstore-ios.json feed/altstore-ios.json
+          git -C feed add altstore-ios.json
+          git -C feed commit -q -m "altstore-ios.json for build $IOS_BUILD"
+          # The Apple TV build writes to this branch too: if it got there first, add on top.
+          for attempt in 1 2 3; do
+            git -C feed push origin HEAD:altstore && break
+            git -C feed pull -q --rebase origin altstore
+          done

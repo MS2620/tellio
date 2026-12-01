@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fills the built-in keys in Config/Info.plist from environment variables, for CI.
+# Fills the built-in keys in ios/Config/Info.plist from environment variables, for CI.
 # Run before `xtool dev build`; GitHub Actions passes the values from repository secrets:
 #   TRAKT_CLIENT_ID, TMDB_TOKEN (already scrambled), SENTRY_DSN, FEEDBACK_URL, LIBRARY_VERSIONS
 # and BUILD_NUMBER (the build number shown in Settings › About, which also becomes the last
@@ -7,7 +7,7 @@
 # Unset variables leave the key empty. Never commit the filled plist.
 set -euo pipefail
 
-plist="${1:-Config/Info.plist}"
+plist="${1:-ios/Config/Info.plist}"
 
 python3 - "$plist" <<'PY'
 import os, plistlib, sys

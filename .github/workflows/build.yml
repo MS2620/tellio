@@ -3,10 +3,10 @@ name: Build
 on:
   push:
     branches: [main]
-    # Text-only edits don't need a build, and the Windows app has its own workflow.
-    paths-ignore: ["**.md", "LICENSE", ".github/ISSUE_TEMPLATE/**", "windows/**", ".github/workflows/build-windows.yml"]
+    # Text-only edits don't need a build, and the Windows and iPhone/iPad apps have their own workflows.
+    paths-ignore: ["**.md", "LICENSE", ".github/ISSUE_TEMPLATE/**", "windows/**", ".github/workflows/build-windows.yml", "ios/**", "Package.swift", "Package.resolved", "xtool.yml", ".github/workflows/build-ios.yml"]
   pull_request:
-    paths-ignore: ["**.md", "LICENSE", ".github/ISSUE_TEMPLATE/**", "windows/**", ".github/workflows/build-windows.yml"]
+    paths-ignore: ["**.md", "LICENSE", ".github/ISSUE_TEMPLATE/**", "windows/**", ".github/workflows/build-windows.yml", "ios/**", "Package.swift", "Package.resolved", "xtool.yml", ".github/workflows/build-ios.yml"]
   workflow_dispatch:
 
 # A newer push cancels the build still running for an older one.
@@ -229,7 +229,11 @@ jobs:
             feed/altstore-tvos.json feed/altstore-tvos.json
           git -C feed add altstore-tvos.json
           git -C feed commit -q -m "altstore-tvos.json for build ${{ github.run_number }}"
-          git -C feed push origin altstore
+          # The iPhone build writes to this branch too: if it got there first, add on top.
+          for attempt in 1 2 3; do
+            git -C feed push origin HEAD:altstore && break
+            git -C feed pull -q --rebase origin altstore
+          done
 
   # Needs a paid Apple Developer account. Enable by setting the repository
   # variable ENABLE_TESTFLIGHT=true and adding the secrets listed in README.md.

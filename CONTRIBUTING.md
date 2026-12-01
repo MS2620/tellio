@@ -12,8 +12,15 @@ Thanks for helping. Bug fixes, small improvements and new ideas are all welcome.
 You don't need a Mac. Builds run on GitHub Actions.
 
 1. Fork this repository and create a branch.
-2. Make your change. Keep to the style around it: SwiftUI, British English in the app's text, short plain wording.
-3. Push to your fork. The **Build** workflow compiles it and attaches an unsigned IPA to the run, which you can install with atvloadly to test on your own Apple TV. Features that need build secrets (built-in TMDB and Trakt, crash reports, feedback) are off in your fork's builds; enter your own TMDB token and Trakt app in Settings › Connections to test those parts.
+2. Make your change. Keep to the style around it: SwiftUI (or C# and Avalonia in `windows/`), British English in the app's text, short plain wording.
+3. Push to your fork. Each app has its own workflow, which runs when its files change:
+   - **Build** (Apple TV): an unsigned IPA you can install with atvloadly on your own Apple TV.
+   - **Build iPhone and iPad** (`ios/`, plus the shared code in `Sources/Core` and `Sources/Services`): an unsigned IPA you can sideload. You can also build it yourself on a Mac, Linux or WSL with xtool; see [ios/README.md](ios/README.md).
+   - **Build Windows** (`windows/`): the installer, `Tellio-Setup-x64.exe`.
+
+   Features that need build secrets (built-in TMDB and Trakt, crash reports, feedback) are off in your fork's builds; enter your own TMDB token and Trakt app in Settings › Connections to test those parts.
+
+   Code in `Sources/Core` and `Sources/Services` is shared by the Apple TV and iPhone/iPad apps, so a change there should work on both.
 4. Open a pull request against `main`. Say what it changes, why, and how you tested it.
 
 ## Rules

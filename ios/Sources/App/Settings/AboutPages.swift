@@ -88,7 +88,7 @@ struct FeedbackView: View {
         .disabled(!canSend || !FeedbackService.isAvailable)
 
         if !FeedbackService.isAvailable {
-            SettingsNote("Feedback isn't available in this build. You can open an issue at github.com/MS2620/tellio-iOS/issues instead.")
+            SettingsNote("Feedback isn't available in this build. You can open an issue at github.com/MS2620/tellio/issues instead.")
         } else if let error {
             Text(error)
                 .font(.subheadline.weight(.semibold))

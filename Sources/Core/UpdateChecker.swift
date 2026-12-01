@@ -16,7 +16,14 @@ final class UpdateChecker: ObservableObject {
     /// The launch card: shown once per new build.
     @Published var showCard = false
 
-    private static let releasesURL = URL(string: "https://api.github.com/repos/MS2620/tellio/releases?per_page=10")!
+    // The Apple TV, iPhone/iPad and Windows apps all release from this repository, each with
+    // its own tag: build-N (Apple TV), ios-build-N (iPhone and iPad), win-build-N (Windows).
+    private static let releasesURL = URL(string: "https://api.github.com/repos/MS2620/tellio/releases?per_page=40")!
+    #if os(iOS)
+    private static let tagPrefix = "ios-build-"
+    #else
+    private static let tagPrefix = "build-"
+    #endif
     private static let dismissedKey = "updateCardDismissedBuild"
 
     /// This app's build number (the GitHub Actions run that built it).
@@ -41,8 +48,8 @@ final class UpdateChecker: ObservableObject {
         guard let data = try? await URLSession.shared.fetch(request),
               let releases = try? JSONDecoder.snake.decode([GitHubRelease].self, from: data) else { return }
         let builds = releases.compactMap { release -> Release? in
-            guard release.draft != true, release.tagName.hasPrefix("build-"),
-                  let number = Int(release.tagName.dropFirst("build-".count)) else { return nil }
+            guard release.draft != true, release.tagName.hasPrefix(Self.tagPrefix),
+                  let number = Int(release.tagName.dropFirst(Self.tagPrefix.count)) else { return nil }
             return Release(build: number, title: release.name ?? String(localized: "Tellio build \(number)"),
                            notes: release.body ?? "", url: release.htmlUrl.flatMap(URL.init(string:)))
         }

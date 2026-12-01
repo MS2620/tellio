@@ -1,0 +1,4 @@
+version: 1
+bundleID: com.mauro.tellio.ios
+infoPath: ios/Config/Info.plist
+iconPath: ios/Resources/AppIcon.png

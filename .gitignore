@@ -11,3 +11,11 @@ windows/**/obj/
 windows/src/Tellio.App/Native/
 windows/publish/
 .vs/
+
+# iPhone and iPad (SwiftPM / xtool build output)
+/.build
+/Packages
+/xtool
+.swiftpm/
+.netrc
+/.bsp

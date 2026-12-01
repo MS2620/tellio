@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Builds Tellio and packages it as an unsigned .ipa, ready to install or sideload.
 #
-#   Scripts/package.sh [debug|release] [output.ipa]
+#   ios/Scripts/package.sh [debug|release] [output.ipa]
 #
 # xtool doesn't embed dynamic frameworks that Swift packages build from source (Sentry), so
 # the app would close at launch. This copies them in before zipping. Used by run.sh and CI.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."   # the repository root, where Package.swift is
 
 configuration="${1:-debug}"
 output="${2:-Tellio.ipa}"
@@ -30,8 +30,8 @@ done
 
 # Tellio's text in every language, from the Apple TV app's String Catalog and this app's
 # own (see Scripts/localize.py). They go in the app itself, where String(localized:) looks.
-python3 Scripts/localize.py "$staging/Payload/Tellio.app" \
-    Vendor/tellio/Resources/Localizable.xcstrings Resources/Localizable.xcstrings
+python3 ios/Scripts/localize.py "$staging/Payload/Tellio.app" \
+    Resources/Localizable.xcstrings ios/Resources/Localizable.xcstrings
 
 # Frameworks copied from package checkouts (the player engine's FFmpeg) are read-only,
 # and the signer has to rewrite them.

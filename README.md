@@ -41,7 +41,7 @@ Tellio isn't on the App Store. There are two ways to install it:
 https://raw.githubusercontent.com/MS2620/tellio/altstore/altstore-tvos.json
 ```
 
-It lists the 10 newest builds and is updated after each one is published. For iPhone and iPad, see [Tellio for iPhone and iPad](https://github.com/MS2620/tellio-iOS#install).
+It lists the 10 newest builds and is updated after each one is published. For iPhone and iPad, see [Tellio for iPhone and iPad](ios/README.md#install); for Windows, download `Tellio-Setup-x64.exe` from the newest `win-build-N` release.
 
 The [install guide](https://ms2620.github.io/tellio-site/install.html) walks through Signulous and atvloadly, with troubleshooting. Tellio tells you when a newer build is out; install it over the old one and your settings are kept.
 
@@ -108,9 +108,12 @@ Sources/
   Player/                    AetherEngine player
   Views/                     All screens
 TopShelf/, Shared/           Top Shelf extension and what it shares with the app
+ios/                         iPhone and iPad app (SwiftUI, built with xtool; see ios/README.md)
+Package.swift, xtool.yml     The iPhone/iPad Swift package, at the root so it can use Sources/Core and Services
 windows/                     Windows desktop app in C# (Avalonia UI + libmpv, .NET 10)
 server/                      Backup and feedback service (Docker)
-.github/workflows/build.yml  CI: unsigned build and pre-release, optional TestFlight
+.github/workflows/build.yml  CI: Apple TV unsigned build and pre-release, optional TestFlight
+.github/workflows/build-ios.yml  CI: iPhone/iPad unsigned IPA and ios-build-N pre-release
 .github/workflows/build-windows.yml  CI: Windows x64 zip build and GitHub pre-release
 ```
 

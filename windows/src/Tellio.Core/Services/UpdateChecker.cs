@@ -24,7 +24,7 @@ public sealed class UpdateChecker : INotifyPropertyChanged
         [property: JsonPropertyName("draft")] bool? Draft,
         [property: JsonPropertyName("assets")] List<GitHubAsset>? Assets);
 
-    private const string ReleasesUrl = "https://api.github.com/repos/MS2620/tellio/releases?per_page=15";
+    private const string ReleasesUrl = "https://api.github.com/repos/MS2620/tellio/releases?per_page=40";
     private const string DismissedKey = "updateCardDismissedBuild";
 
     public event PropertyChangedEventHandler? PropertyChanged;

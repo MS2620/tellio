@@ -22,11 +22,11 @@ from datetime import datetime, timezone
 
 KEEP = 10
 TINT = "6E5BFF"
-ICON = "https://raw.githubusercontent.com/MS2620/tellio-iOS/main/Resources/AppIcon.png"
+ICON = "https://raw.githubusercontent.com/MS2620/tellio/main/ios/Resources/AppIcon.png"
 
 PLATFORMS = {
     "ios": {
-        "repo": "MS2620/tellio-iOS",
+        "repo": "MS2620/tellio",
         "source": "Tellio for iPhone and iPad",
         "identifier": "io.github.ms2620.tellio-ios",
         "subtitle": "A free player for your own addons and IPTV account.",

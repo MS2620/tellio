@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Turns String Catalogs into the .lproj files an app reads its text from.
 
-    Scripts/localize.py OUTPUT_DIR CATALOG [CATALOG ...]
+    ios/Scripts/localize.py OUTPUT_DIR CATALOG [CATALOG ...]
 
 xtool builds on Linux, where Xcode's String Catalog compiler (xcstringstool) can't run, so
 this does its job: for each language it writes <lang>.lproj/Localizable.strings (plain text)
 and Localizable.stringsdict (plural forms). Later catalogs win, so the iOS catalog
-(Resources/Localizable.xcstrings) can change or add to the Apple TV app's shared one.
+(ios/Resources/Localizable.xcstrings) can change or add to the Apple TV app's shared one.
 package.sh copies the result into Tellio.app, where String(localized:) and Text look.
 """
 import json
