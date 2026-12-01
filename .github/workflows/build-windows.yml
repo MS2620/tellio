@@ -1,10 +1,13 @@
 name: Build Windows
 
+# Only the Windows app: changes elsewhere (the Apple TV app) don't build Windows.
 on:
   push:
     branches: [ main ]
+    paths: ["windows/**", ".github/workflows/build-windows.yml"]
   pull_request:
     branches: [ main ]
+    paths: ["windows/**", ".github/workflows/build-windows.yml"]
   workflow_dispatch:
 
 env:
@@ -50,13 +53,13 @@ jobs:
           TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
         run: |
           $scrambled = @'
-import os, base64
-tok = os.environ.get("TMDB_TOKEN", "").encode("utf-8")
-mask = os.environ["TOKEN_MASK"].encode("utf-8")
-if tok:
-    xored = bytes(b ^ mask[i % len(mask)] for i, b in enumerate(tok))
-    print("x1:" + base64.b64encode(xored).decode("ascii"))
-'@ | python -
+          import os, base64
+          tok = os.environ.get("TMDB_TOKEN", "").encode("utf-8")
+          mask = os.environ["TOKEN_MASK"].encode("utf-8")
+          if tok:
+              xored = bytes(b ^ mask[i % len(mask)] for i, b in enumerate(tok))
+              print("x1:" + base64.b64encode(xored).decode("ascii"))
+          '@ | python -
           if ($LASTEXITCODE -ne 0) { throw "Failed to prepare TMDB metadata." }
           "tmdb_scrambled=$scrambled" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "lib_versions=Avalonia 11.3.23 / libmpv / Sentry 7.1.0" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8

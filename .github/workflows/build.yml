@@ -3,8 +3,10 @@ name: Build
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "LICENSE", ".github/ISSUE_TEMPLATE/**"]   # text-only edits don't need a build
+    # Text-only edits don't need a build, and the Windows app has its own workflow.
+    paths-ignore: ["**.md", "LICENSE", ".github/ISSUE_TEMPLATE/**", "windows/**", ".github/workflows/build-windows.yml"]
   pull_request:
+    paths-ignore: ["**.md", "LICENSE", ".github/ISSUE_TEMPLATE/**", "windows/**", ".github/workflows/build-windows.yml"]
   workflow_dispatch:
 
 # A newer push cancels the build still running for an older one.
