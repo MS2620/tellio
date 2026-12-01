@@ -64,6 +64,13 @@ jobs:
           "tmdb_scrambled=$scrambled" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "lib_versions=Avalonia 11.3.23 / libmpv / Sentry 7.1.0" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
+      - name: Make sure Inno Setup is available
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+
       - name: Restore, test, and package Tellio Windows x64
         shell: pwsh
         env:
@@ -87,8 +94,8 @@ jobs:
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Tellio-Windows-x64
-          path: windows/publish/Tellio-Windows-x64.zip
+          name: Tellio-Setup-x64
+          path: windows/publish/Tellio-Setup-x64.exe
           if-no-files-found: error
 
       - name: Create GitHub Release
@@ -100,20 +107,20 @@ jobs:
           $tag = "win-build-${{ github.run_number }}"
           $title = "Tellio Windows build ${{ github.run_number }}"
           $notes = @(
-            "Tellio Windows x64 self-contained build (${{ env.MARKETING_VERSION }}, build ${{ github.run_number }})."
+            "Tellio for Windows (${{ env.MARKETING_VERSION }}, build ${{ github.run_number }}). Download **Tellio-Setup-x64.exe** and run it: it installs Tellio for your user (no admin needed), adds it to the Start menu, and updates an existing install in place."
             ""
             "- Windows desktop app built with Avalonia UI + libmpv"
             "- Built with: ${{ steps.meta.outputs.lib_versions }}"
-            "- See included ``Licenses/`` folder for third-party open-source license notices"
+            "- Third-party licence notices are in the ``Licenses`` folder where Tellio is installed"
           ) -join "`n"
           $notesFile = Join-Path $env:RUNNER_TEMP "win-release-notes.md"
           Set-Content -Path $notesFile -Value $notes -Encoding utf8
 
           $existing = gh release view $tag 2>$null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag "windows/publish/Tellio-Windows-x64.zip" --clobber
+            gh release upload $tag "windows/publish/Tellio-Setup-x64.exe" --clobber
           } else {
-            gh release create $tag "windows/publish/Tellio-Windows-x64.zip" `
+            gh release create $tag "windows/publish/Tellio-Setup-x64.exe" `
               --title $title `
               --notes-file $notesFile `
               --prerelease

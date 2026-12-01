@@ -131,4 +131,4 @@ Needs Xcode 27 (for AetherEngine); CI uses the `xcode-27` runner.
 
 **Codemagic** works too: `codemagic.yaml` has a *tvOS unsigned IPA* workflow.
 
-**Windows** (.NET 10 + Avalonia UI + `libmpv`): run `windows/scripts/build-windows.ps1` (downloads `libmpv-2.dll`, verifies localization catalogs, runs unit tests, and packages `windows/publish/Tellio-Windows-x64.zip`). GitHub Actions publishes `win-build-<N>` pre-releases via `.github/workflows/build-windows.yml`.
+**Windows** (.NET 10 + Avalonia UI + `libmpv`): run `windows/scripts/build-windows.ps1` (downloads `libmpv-2.dll`, verifies localization catalogs, runs unit tests, and packages the app; with Inno Setup 6 installed it also builds the installer `windows/publish/Tellio-Setup-x64.exe` from `windows/installer/Tellio.iss`). GitHub Actions publishes the installer as `win-build-<N>` pre-releases via `.github/workflows/build-windows.yml`.

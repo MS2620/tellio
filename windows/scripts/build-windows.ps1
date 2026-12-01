@@ -173,3 +173,22 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zipInfo = Get-Item $zipPath
 $sizeMb = [Math]::Round($zipInfo.Length / 1MB, 1)
 Write-Host "Packaged Windows release archive: $zipPath ($sizeMb MB)"
+
+# Installer: one Tellio-Setup-x64.exe for people to download (needs Inno Setup 6; the GitHub
+# Windows runner has it). Locally it's skipped with a note if Inno Setup isn't installed.
+$iscc = Get-Command iscc -ErrorAction SilentlyContinue
+if (-not $iscc) {
+    foreach ($candidate in @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe")) {
+        if (Test-Path $candidate) { $iscc = Get-Item $candidate; break }
+    }
+}
+if ($iscc) {
+    $issPath = Join-Path $windowsRoot "installer\Tellio.iss"
+    $installerVersion = "$MarketingVersion.$BuildNumber"
+    & $iscc.Source "/Qp" "/DAppVersion=$installerVersion" "/DSourceDir=$PublishDir" "/DOutputDir=$publishRoot" $issPath
+    if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed to build the installer." }
+    $setup = Get-Item (Join-Path $publishRoot "Tellio-Setup-x64.exe")
+    Write-Host "Built installer: $($setup.FullName) ($([Math]::Round($setup.Length / 1MB, 1)) MB)"
+} else {
+    Write-Host "Inno Setup 6 not found: skipped the installer (install it from https://jrsoftware.org/isinfo.php to build one)."
+}
