@@ -1,0 +1,22 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+
+    <!-- Build-time metadata mirroring project.yml / build.yml -->
+    <TellioMarketingVersion Condition="'$(TellioMarketingVersion)' == ''">0.1.0</TellioMarketingVersion>
+    <TellioBuildNumber Condition="'$(TellioBuildNumber)' == ''">0</TellioBuildNumber>
+    <TellioTmdbToken Condition="'$(TellioTmdbToken)' == ''"></TellioTmdbToken>
+    <TellioTraktClientId Condition="'$(TellioTraktClientId)' == ''"></TellioTraktClientId>
+    <TellioSentryDsn Condition="'$(TellioSentryDsn)' == ''"></TellioSentryDsn>
+    <TellioFeedbackUrl Condition="'$(TellioFeedbackUrl)' == ''"></TellioFeedbackUrl>
+    <TellioLibraryVersions Condition="'$(TellioLibraryVersions)' == ''"></TellioLibraryVersions>
+
+    <Version>$(TellioMarketingVersion)</Version>
+    <AssemblyVersion>$(TellioMarketingVersion).$(TellioBuildNumber)</AssemblyVersion>
+    <FileVersion>$(TellioMarketingVersion).$(TellioBuildNumber)</FileVersion>
+  </PropertyGroup>
+</Project>

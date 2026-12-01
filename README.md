@@ -108,8 +108,10 @@ Sources/
   Player/                    AetherEngine player
   Views/                     All screens
 TopShelf/, Shared/           Top Shelf extension and what it shares with the app
+windows/                     Windows desktop app in C# (Avalonia UI + libmpv, .NET 10)
 server/                      Backup and feedback service (Docker)
 .github/workflows/build.yml  CI: unsigned build and pre-release, optional TestFlight
+.github/workflows/build-windows.yml  CI: Windows x64 zip build and GitHub pre-release
 ```
 
 Needs Xcode 27 (for AetherEngine); CI uses the `xcode-27` runner.
@@ -128,3 +130,5 @@ Needs Xcode 27 (for AetherEngine); CI uses the `xcode-27` runner.
 **TestFlight** (paid Apple Developer account): register the bundle ID `com.mauro.tellio`, create a tvOS app in App Store Connect, add an Admin API key as the secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64` (`base64 -w0 AuthKey_XXXX.p8`) and `APPLE_TEAM_ID`, then set the variable `ENABLE_TESTFLIGHT` to `true`.
 
 **Codemagic** works too: `codemagic.yaml` has a *tvOS unsigned IPA* workflow.
+
+**Windows** (.NET 10 + Avalonia UI + `libmpv`): run `windows/scripts/build-windows.ps1` (downloads `libmpv-2.dll`, verifies localization catalogs, runs unit tests, and packages `windows/publish/Tellio-Windows-x64.zip`). GitHub Actions publishes `win-build-<N>` pre-releases via `.github/workflows/build-windows.yml`.

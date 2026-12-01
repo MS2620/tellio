@@ -1,0 +1,117 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  MARKETING_VERSION: "0.1.0"
+  TOKEN_MASK: "T3ll10-sh3lf-m4sk-2026"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Verify Windows localization catalogs
+        shell: pwsh
+        run: python windows/scripts/sync-localization.py --verify
+
+      - name: Download libmpv-2.dll and shaders
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./windows/scripts/get-libmpv.ps1
+
+      - name: Prepare build metadata
+        id: meta
+        shell: pwsh
+        env:
+          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
+        run: |
+          $scrambled = @'
+import os, base64
+tok = os.environ.get("TMDB_TOKEN", "").encode("utf-8")
+mask = os.environ["TOKEN_MASK"].encode("utf-8")
+if tok:
+    xored = bytes(b ^ mask[i % len(mask)] for i, b in enumerate(tok))
+    print("x1:" + base64.b64encode(xored).decode("ascii"))
+'@ | python -
+          if ($LASTEXITCODE -ne 0) { throw "Failed to prepare TMDB metadata." }
+          "tmdb_scrambled=$scrambled" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "lib_versions=Avalonia 11.3.23 / libmpv / Sentry 7.1.0" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Restore, test, and package Tellio Windows x64
+        shell: pwsh
+        env:
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          FEEDBACK_URL: ${{ secrets.FEEDBACK_URL }}
+        run: |
+          ./windows/scripts/build-windows.ps1 `
+            -Configuration Release `
+            -Runtime win-x64 `
+            -BuildNumber "${{ github.run_number }}" `
+            -MarketingVersion "${{ env.MARKETING_VERSION }}" `
+            -TmdbToken "${{ steps.meta.outputs.tmdb_scrambled }}" `
+            -TraktClientId "$env:TRAKT_CLIENT_ID" `
+            -SentryDsn "$env:SENTRY_DSN" `
+            -FeedbackUrl "$env:FEEDBACK_URL" `
+            -LibraryVersions "${{ steps.meta.outputs.lib_versions }}" `
+            -SkipLocalizationCheck `
+            -SkipDownloadMpv
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tellio-Windows-x64
+          path: windows/publish/Tellio-Windows-x64.zip
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "win-build-${{ github.run_number }}"
+          $title = "Tellio Windows build ${{ github.run_number }}"
+          $notes = @(
+            "Tellio Windows x64 self-contained build (${{ env.MARKETING_VERSION }}, build ${{ github.run_number }})."
+            ""
+            "- Windows desktop app built with Avalonia UI + libmpv"
+            "- Built with: ${{ steps.meta.outputs.lib_versions }}"
+            "- See included ``Licenses/`` folder for third-party open-source license notices"
+          ) -join "`n"
+          $notesFile = Join-Path $env:RUNNER_TEMP "win-release-notes.md"
+          Set-Content -Path $notesFile -Value $notes -Encoding utf8
+
+          $existing = gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag "windows/publish/Tellio-Windows-x64.zip" --clobber
+          } else {
+            gh release create $tag "windows/publish/Tellio-Windows-x64.zip" `
+              --title $title `
+              --notes-file $notesFile `
+              --prerelease
+          }

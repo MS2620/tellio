@@ -1,0 +1,66 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Tellio.App.App"
+             RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="Button">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FocusAdorner" Value="{x:Null}" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Opacity" Value="0.82" />
+    </Style>
+    <!-- Window caption buttons (minimise / maximise / close): the rule above clears button hover
+         backgrounds app-wide, so give these their Windows look back: grey on hover, red for close. -->
+    <Style Selector="CaptionButtons /template/ Button">
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="CaptionButtons /template/ Button:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#1FFFFFFF" />
+    </Style>
+    <Style Selector="CaptionButtons /template/ Button:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="CaptionButtons /template/ Button#PART_CloseButton:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#C42B1C" />
+    </Style>
+    <Style Selector="CaptionButtons /template/ Button#PART_CloseButton:pointerover">
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="CaptionButtons /template/ Button#PART_CloseButton:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="#B3261E" />
+    </Style>
+    <!-- Scroll bars: keep the thumb a rounded pill while hovered, pressed and dragged. -->
+    <Style Selector="ScrollBar /template/ Thumb">
+      <Setter Property="CornerRadius" Value="99" />
+    </Style>
+    <Style Selector="ScrollBar /template/ Thumb /template/ Border">
+      <Setter Property="CornerRadius" Value="99" />
+    </Style>
+    <Style Selector="ScrollBar /template/ Thumb:pressed /template/ Border">
+      <Setter Property="CornerRadius" Value="99" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="Background" Value="#1EFFFFFF" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="BorderBrush" Value="#33FFFFFF" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="14,10" />
+      <Setter Property="FontSize" Value="15" />
+    </Style>
+    <!-- Pages scroll vertically and wrap to the window width; rows that scroll sideways opt in. -->
+    <Style Selector="ScrollViewer">
+      <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+    </Style>
+  </Application.Styles>
+</Application>

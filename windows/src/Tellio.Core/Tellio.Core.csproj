@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Tellio.Core</RootNamespace>
+    <AssemblyName>Tellio.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Sentry" Version="7.1.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>TellioBuildNumber</_Parameter1>
+      <_Parameter2>$(TellioBuildNumber)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>TellioMarketingVersion</_Parameter1>
+      <_Parameter2>$(TellioMarketingVersion)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>TMDBToken</_Parameter1>
+      <_Parameter2>$(TellioTmdbToken)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>TraktClientID</_Parameter1>
+      <_Parameter2>$(TellioTraktClientId)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>SentryDSN</_Parameter1>
+      <_Parameter2>$(TellioSentryDsn)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>FeedbackURL</_Parameter1>
+      <_Parameter2>$(TellioFeedbackUrl)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>LibraryVersions</_Parameter1>
+      <_Parameter2>$(TellioLibraryVersions)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

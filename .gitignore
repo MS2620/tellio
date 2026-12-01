@@ -4,3 +4,10 @@ build/
 DerivedData/
 .DS_Store
 *.p8
+
+# Windows (.NET / Visual Studio / staged native binaries)
+windows/**/bin/
+windows/**/obj/
+windows/src/Tellio.App/Native/
+windows/publish/
+.vs/
