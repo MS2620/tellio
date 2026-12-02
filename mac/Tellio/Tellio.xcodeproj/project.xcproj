@@ -13,6 +13,29 @@
   "files": [
     { "kind": "folder", "path": "Tellio", "target-membership": [ "Tellio" ] },
     {
+      "kind": "folder",
+      "path": "../../Sources/Core",
+      "target-membership": [
+        "Tellio",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "Tellio",
+          "exclusions": [
+            "CrashReporting.swift",
+            "Feedback.swift",
+            "Keychain.swift",
+            "TopShelfPublisher.swift",
+          ],
+        },
+      ],
+    },
+    { "kind": "folder", "path": "../../Sources/Services", "target-membership": [ "Tellio" ] },
+    { "path": "../../ios/Sources/App/Background.swift", "target-membership": [ "Tellio/compile-sources" ] },
+    { "path": "../../ios/Sources/App/Home/Cards.swift", "target-membership": [ "Tellio/compile-sources" ] },
+    { "path": "../../ios/Sources/App/Home/Catalog.swift", "target-membership": [ "Tellio/compile-sources" ] },
+    { "path": "../../ios/Sources/App/Localization.swift", "target-membership": [ "Tellio/compile-sources" ] },
+    {
       "kind": "group",
       "name": "Products",
       "children": [
@@ -62,10 +85,10 @@
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "REGISTER_APP_GROUPS": "YES",
         "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
-        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
-        "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "NO",
+        "SWIFT_DEFAULT_ACTOR_ISOLATION": "nonisolated",
         "SWIFT_EMIT_LOC_STRINGS": "YES",
-        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "NO",
         "SWIFT_VERSION": "5.0",
       },
     },

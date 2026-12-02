@@ -6,6 +6,7 @@ enum Page {
 }
 
 struct ContentView: View {
+    @EnvironmentObject private var settings: AppSettings
     @State private var page: Page? = .home
 
     var body: some View {
@@ -28,17 +29,21 @@ struct ContentView: View {
         } detail: {
             switch page {
             case .home:
-                Text("Home goes here").font(.largeTitle.bold())
+                NavigationStack { HomeView() }
             default:
                 Text("Not built yet").foregroundStyle(.secondary)
             }
         }
         .frame(minWidth: 900, minHeight: 600)
+        .containerBackground(for: .window) {
+            AppBackground().environmentObject(settings)
+        }
     }
 }
 
 #Preview {
     ContentView()
+        .environmentObject(AppSettings())
         .frame(width: 1200, height: 750)
         .preferredColorScheme(.dark)
 }
