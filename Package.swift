@@ -56,6 +56,7 @@ let package = Package(
                 "Scripts",
                 "server",
                 "windows",
+                "mac",
                 "project.yml",
                 "codemagic.yaml",
                 "ExportOptions.plist",
