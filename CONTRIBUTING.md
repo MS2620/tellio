@@ -17,6 +17,7 @@ You don't need a Mac. Builds run on GitHub Actions.
    - **Build** (Apple TV): an unsigned IPA you can install with atvloadly on your own Apple TV.
    - **Build iPhone and iPad** (`ios/`, plus the shared code in `Sources/Core` and `Sources/Services`): an unsigned IPA you can sideload. You can also build it yourself on a Mac, Linux or WSL with xtool; see [ios/README.md](ios/README.md).
    - **Build Windows** (`windows/`): the installer, `Tellio-Setup-x64.exe`.
+   - **Build Mac** (`mac/`, plus the shared code): the app, in `Tellio-Mac.zip`.
 
    Features that need build secrets (built-in TMDB and Trakt, crash reports, feedback) are off in your fork's builds; enter your own TMDB token and Trakt app in Settings › Connections to test those parts.
 

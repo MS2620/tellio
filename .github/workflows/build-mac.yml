@@ -1,0 +1,165 @@
+name: Build Mac
+
+# Runs for the Mac app (mac/) and for the shared code and text it uses (Sources/Core,
+# Sources/Services, Resources). Changes to the other apps don't build the Mac.
+# The Mac app also uses some screens from ios/ (Tellio.xcodeproj lists them). After a push that
+# only changes those, start this by hand: Actions › Build Mac › Run workflow.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mac/**"
+      - "Sources/Core/**"
+      - "Sources/Services/**"
+      - "Resources/Localizable.xcstrings"
+      - "Resources/Licenses/**"
+      - ".github/workflows/build-mac.yml"
+      - "!**.md"
+  pull_request:
+    paths:
+      - "mac/**"
+      - "Sources/Core/**"
+      - "Sources/Services/**"
+      - "Resources/Localizable.xcstrings"
+      - "Resources/Licenses/**"
+      - ".github/workflows/build-mac.yml"
+      - "!**.md"
+  workflow_dispatch:
+
+# A newer push cancels the build still running for an older one.
+concurrency:
+  group: build-mac-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PACKAGES: mac/Tellio/Tellio.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+
+jobs:
+  # Builds the app on every push, so you know the code builds, and publishes each build of
+  # main as a pre-release with Tellio-Mac.zip attached.
+  build:
+    runs-on: xcode-27  # the same runner as the Apple TV and iPhone builds
+    permissions:
+      contents: write   # to publish the pre-release below
+    steps:
+      - uses: actions/checkout@v4
+
+      # The Mac project is made with Xcode 27.2, and the runner starts with an older one.
+      - name: Use the newest Xcode
+        run: |
+          NEWEST=$(ls -d /Applications/Xcode_*.app | grep -E '_[0-9.]+\.app$' | sort -V | tail -1)
+          echo "DEVELOPER_DIR=$NEWEST/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$NEWEST/Contents/Developer" xcodebuild -version
+
+      # Reuse downloaded packages (AetherEngine, FFmpeg…).
+      - name: Restore packages
+        uses: actions/cache@v4
+        with:
+          path: build/SourcePackages
+          key: mac-packages-${{ hashFiles(env.PACKAGES) }}
+
+      # The exact library versions, shown in Settings › About › Acknowledgements.
+      - name: Read library versions
+        run: |
+          python3 - >> "$GITHUB_ENV" <<'PY'
+          import json, os
+          pins = json.load(open(os.environ["PACKAGES"])).get("pins", [])
+          pairs = [f"{p['identity']}={p.get('state', {}).get('version', '')}" for p in pins]
+          print("LIBRARY_VERSIONS=" + ",".join(pairs))
+          PY
+          grep LIBRARY_VERSIONS "$GITHUB_ENV"
+
+      # Scramble the built-in TMDB token so it isn't plain text in the app file.
+      # The app unscrambles it (AppSettings.builtInTMDBToken); TOKEN_MASK must match it there.
+      - name: Scramble built-in keys
+        env:
+          TMDB_TOKEN_PLAIN: ${{ secrets.TMDB_TOKEN }}
+          TOKEN_MASK: T3ll10-sh3lf-m4sk-2026
+        run: |
+          SCRAMBLED=$(python3 - <<'PY'
+          import base64, os
+          token, mask = os.environ.get("TMDB_TOKEN_PLAIN", "").strip().encode(), os.environ["TOKEN_MASK"].encode()
+          print("x1:" + base64.b64encode(bytes(b ^ mask[i % len(mask)] for i, b in enumerate(token))).decode() if token else "")
+          PY
+          )
+          # Keep it out of the public build logs too.
+          [ -n "$SCRAMBLED" ] && echo "::add-mask::$SCRAMBLED"
+          echo "TMDB_TOKEN_SCRAMBLED=$SCRAMBLED" >> "$GITHUB_ENV"
+
+      - name: Fill built-in keys
+        env:
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+          FEEDBACK_URL: ${{ secrets.FEEDBACK_URL }}
+        run: TMDB_TOKEN="$TMDB_TOKEN_SCRAMBLED" ios/Scripts/fill-secrets.sh mac/Tellio/Info.plist
+
+      # Signed without an Apple account ("-"), which keeps the sandbox but isn't notarised.
+      - name: Build for macOS
+        run: |
+          # The version ends in the build number (1.0 becomes 1.0.12). Change "1.0" in Xcode.
+          VERSION="$(sed -n 's/^ *"MARKETING_VERSION": "\([0-9]*\.[0-9]*\).*/\1/p' mac/Tellio/Tellio.xcodeproj/project.xcproj).${{ github.run_number }}"
+          xcodebuild \
+            -project mac/Tellio/Tellio.xcodeproj \
+            -scheme Tellio \
+            -configuration Release \
+            -destination 'generic/platform=macOS' \
+            -derivedDataPath build \
+            -archivePath build/Tellio.xcarchive \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY=- \
+            DEVELOPMENT_TEAM= \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            MARKETING_VERSION="$VERSION" \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            archive
+          ditto -c -k --keepParent build/Tellio.xcarchive/Products/Applications/Tellio.app Tellio-Mac.zip
+
+      # Shows what made it into the build. Never fails the build.
+      - name: Check the build
+        continue-on-error: true
+        run: |
+          APP=build/Tellio.xcarchive/Products/Applications/Tellio.app
+          has() { [ -n "$(/usr/libexec/PlistBuddy -c "Print :$1" "$APP/Contents/Info.plist" 2>/dev/null)" ]; }
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" -c "Print :CFBundleVersion" "$APP/Contents/Info.plist"
+          if has TraktClientID; then echo "Trakt: built-in Client ID present"; else echo "Trakt: no built-in Client ID (add the TRAKT_CLIENT_ID secret)"; fi
+          if has TMDBToken; then echo "TMDB: built-in token present"; else echo "TMDB: no built-in token (add the TMDB_TOKEN secret)"; fi
+          if has FeedbackURL; then echo "Feedback: on"; else echo "Feedback: off (add the FEEDBACK_URL secret)"; fi
+          if has CFBundleIconFile; then echo "App icon: present"; else echo "App icon: missing"; fi
+          echo "--- Processors ---"
+          lipo -archs "$APP/Contents/MacOS/Tellio"
+          echo "--- Signature and entitlements ---"
+          codesign --verify --deep --strict "$APP" && echo "Signature: good"
+          codesign -d --entitlements - "$APP"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tellio-Mac
+          path: Tellio-Mac.zip
+
+      # Every build of main becomes a GitHub pre-release with the app attached.
+      - name: Publish pre-release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="mac-build-${{ github.run_number }}"
+          TITLE="Tellio for Mac, build ${{ github.run_number }}"
+          git log -1 --format='%B' | grep -v -e '^Co-Authored-By:' -e '^Claude-Session:' | sed 's/ *\[skip ci\]//' > notes.md
+          cat >> notes.md <<'NOTES'
+
+          ---
+          Needs macOS 26 or later. Unzip **Tellio-Mac.zip**, move Tellio to Applications and open it. The first time, macOS stops it because it isn't registered with Apple: go to System Settings › Privacy & Security, click **Open Anyway** and enter your password.
+          NOTES
+          # The exact library versions in this build (AetherEngine's licence asks for this).
+          python3 - >> notes.md <<'PY'
+          import json, os
+          pins = json.load(open(os.environ["PACKAGES"])).get("pins", [])
+          print("\n---\nThird-party components in this build:")
+          for pin in sorted(pins, key=lambda p: p.get("identity", "")):
+              version = pin.get("state", {}).get("version") or pin.get("state", {}).get("revision", "")[:7]
+              print(f"- {pin.get('location', '').removesuffix('.git')} @ {version}")
+          PY
+          gh release create "$TAG" Tellio-Mac.zip \
+            --target "${{ github.sha }}" \
+            --title "$TITLE" \
+            --notes-file notes.md \
+            --prerelease

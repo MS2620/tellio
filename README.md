@@ -115,6 +115,7 @@ server/                      Backup and feedback service (Docker)
 .github/workflows/build.yml  CI: Apple TV unsigned build and pre-release, optional TestFlight
 .github/workflows/build-ios.yml  CI: iPhone/iPad unsigned IPA and ios-build-N pre-release
 .github/workflows/build-windows.yml  CI: Windows x64 zip build and GitHub pre-release
+.github/workflows/build-mac.yml  CI: Mac app and mac-build-N pre-release
 ```
 
 Needs Xcode 27 (for AetherEngine); CI uses the `xcode-27` runner.

@@ -3,11 +3,11 @@ name: Build
 on:
   push:
     branches: [main]
-    # Text-only edits don't need a build, the Windows and iPhone/iPad apps have their own workflows,
-    # and the Mac app is built in Xcode.
-    paths-ignore: ["**.md", "LICENSE", ".github/ISSUE_TEMPLATE/**", "windows/**", "mac/**", ".github/workflows/build-windows.yml", "ios/**", "Package.swift", "Package.resolved", "xtool.yml", ".github/workflows/build-ios.yml"]
+    # Text-only edits don't need a build, and the Windows, iPhone/iPad and Mac apps have their own
+    # workflows.
+    paths-ignore: ["**.md", "LICENSE", ".github/ISSUE_TEMPLATE/**", "windows/**", "mac/**", ".github/workflows/build-mac.yml", ".github/workflows/build-windows.yml", "ios/**", "Package.swift", "Package.resolved", "xtool.yml", ".github/workflows/build-ios.yml"]
   pull_request:
-    paths-ignore: ["**.md", "LICENSE", ".github/ISSUE_TEMPLATE/**", "windows/**", "mac/**", ".github/workflows/build-windows.yml", "ios/**", "Package.swift", "Package.resolved", "xtool.yml", ".github/workflows/build-ios.yml"]
+    paths-ignore: ["**.md", "LICENSE", ".github/ISSUE_TEMPLATE/**", "windows/**", "mac/**", ".github/workflows/build-mac.yml", ".github/workflows/build-windows.yml", "ios/**", "Package.swift", "Package.resolved", "xtool.yml", ".github/workflows/build-ios.yml"]
   workflow_dispatch:
 
 # A newer push cancels the build still running for an older one.
