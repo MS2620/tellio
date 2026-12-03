@@ -4,6 +4,10 @@ import SwiftUI
 struct TellioApp: App {
     @StateObject private var settings = AppSettings()
 
+    init() {
+        ReminderNotifications.configure()
+    }
+
     var body: some Scene {
         Window("Tellio", id: "main") {
             ContentView()
@@ -11,7 +15,8 @@ struct TellioApp: App {
                 .preferredColorScheme(.dark)
         }
         .defaultSize(width: 1440, height: 900)
-        
+        .commands { AppCommands(settings: settings) }
+
         Settings {
             SettingsView()
                 .environmentObject(settings)

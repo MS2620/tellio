@@ -3,6 +3,35 @@ import SwiftUI
 /// Home: a big picture at the top, then the rows chosen in Settings, as in the other apps.
 struct HomeView: View {
     @EnvironmentObject private var settings: AppSettings
+
+    var body: some View {
+        HeroPage {
+            ContinueWatchingRail()
+            ForEach(settings.visibleHomeRows) { row in
+                switch row {
+                case .myList: MyListRail()
+                case .channels: FavouriteChannelsRail()
+                case .teams: UpcomingFixturesRail()
+                default:
+                    if let section = Catalog.homeSection(row) { CatalogRail(section: section) }
+                }
+            }
+        }
+        .overlay {
+            if settings.tmdbToken.isEmpty {
+                ContentUnavailableView("Add a TMDB token", systemImage: "key",
+                                       description: Text("Open Settings (⌘,) and paste your API Read Access Token."))
+            }
+        }
+    }
+}
+
+/// A big picture of something trending, with rows under it. Home, Movies and Series use it.
+struct HeroPage<Rows: View>: View {
+    /// Only films or only series. Nil is either.
+    var kind: MediaType?
+    @ViewBuilder let rows: Rows
+    @EnvironmentObject private var settings: AppSettings
     @State private var hero: TMDBItem?
 
     var body: some View {
@@ -12,13 +41,7 @@ struct HomeView: View {
                     // The rows slide up over the faded bottom of the picture.
                     Hero(item: hero).padding(.bottom, -200)
                 }
-                ForEach(settings.visibleHomeRows) { row in
-                    if row == .myList {
-                        TitleRow(title: row.title, items: settings.prefs.myList.reversed())
-                    } else if let section = Catalog.homeSection(row) {
-                        CatalogRow(section: section)
-                    }
-                }
+                rows
             }
             .padding(.top, hero == nil ? 72 : 0)
             .padding(.bottom, 32)
@@ -26,24 +49,19 @@ struct HomeView: View {
         .ignoresSafeArea(edges: .top)
         .toolbar(removing: .title)
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
-        .overlay {
-            if settings.tmdbToken.isEmpty {
-                ContentUnavailableView("Add a TMDB token", systemImage: "key",
-                                       description: Text("Open Settings (⌘,) and paste your API Read Access Token."))
-            }
-        }
-        .navigationDestination(for: TMDBItem.self) { item in
-            // The real film and series page comes next.
-            Text(item.displayTitle).font(.largeTitle.bold())
-        }
-        .task(id: settings.tmdbToken) {
-            guard !settings.tmdbToken.isEmpty else { return }
-            hero = try? await settings.tmdb.trendingAll().first { $0.backdropPath != nil }
-        }
+        .task(id: settings.tmdbToken) { await loadHero() }
+    }
+
+    private func loadHero() async {
+        guard !settings.tmdbToken.isEmpty else { return }
+        let tmdb = settings.tmdb
+        let trending = if let kind { try? await tmdb.trending(kind) } else { try? await tmdb.trendingAll() }
+        guard let first = trending?.first(where: { $0.backdropPath != nil }) else { return }
+        hero = first
     }
 }
 
-/// The picture at the top of Home, with the title over it.
+/// The picture itself, with the title over it.
 private struct Hero: View {
     let item: TMDBItem
     @EnvironmentObject private var settings: AppSettings
@@ -94,121 +112,10 @@ private struct Hero: View {
     }
 }
 
-/// A row that loads its films and series the first time it appears.
-private struct CatalogRow: View {
-    let section: CatalogSection
-    @EnvironmentObject private var settings: AppSettings
-    @State private var items: [TMDBItem] = []
-
-    var body: some View {
-        Group {
-            if items.isEmpty {
-                // Holds the row's place so it can load.
-                Color.clear.frame(height: 1)
-            } else {
-                TitleRow(title: section.id, items: items, wide: section.style == .landscape)
-            }
-        }
-        .task(id: settings.tmdbToken) {
-            guard items.isEmpty, !settings.tmdbToken.isEmpty else { return }
-            items = (try? await section.fetch(settings.tmdb)) ?? []
-        }
-    }
-}
-
-/// A titled row of films and series that scrolls sideways.
-private struct TitleRow: View {
-    let title: String
-    let items: [TMDBItem]
-    var wide = false
-
-    var body: some View {
-        if !items.isEmpty {
-            VStack(alignment: .leading, spacing: 14) {
-                Text(title.localizedUI)
-                    .font(.system(size: 20, weight: .heavy))
-                    .padding(.leading, 32)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(alignment: .top, spacing: 16) {
-                        ForEach(items, id: \.uid) { item in
-                            NavigationLink(value: item) {
-                                if wide {
-                                    WideCard(item: item)
-                                } else {
-                                    PosterTile(item: item)
-                                }
-                            }
-                            .buttonStyle(.plain)
-                            .contextMenu { TitleMenu(item: item) }
-                        }
-                    }
-                    .padding(.horizontal, 32)
-                }
-                .scrollClipDisabled()
-            }
-        }
-    }
-}
-
-/// A poster with its title along the bottom.
-private struct PosterTile: View {
-    let item: TMDBItem
-
-    var body: some View {
-        Artwork(url: item.posterURL, title: item.displayTitle)
-            .overlay(alignment: .bottomLeading) {
-                Text(item.displayTitle)
-                    .font(.system(size: 13, weight: .bold))
-                    .lineLimit(2)
-                    .padding(10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .top, endPoint: .bottom))
-            }
-            .frame(width: 128, height: 192)
-            .clipShape(.rect(cornerRadius: 12))
-            .modifier(HoverLift())
-    }
-}
-
-/// A wide picture with the title and year under it.
-private struct WideCard: View {
-    let item: TMDBItem
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            Artwork(url: item.backdropURL ?? item.posterURL, title: item.displayTitle)
-                .frame(width: 260, height: 146)
-                .clipShape(.rect(cornerRadius: 12))
-                .modifier(HoverLift())
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.displayTitle)
-                    .font(.system(size: 14, weight: .bold))
-                    .lineLimit(1)
-                Text([item.kind == .movie ? "Film" : "Series", item.year].compactMap { $0 }.joined(separator: " · "))
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .frame(width: 260, alignment: .leading)
-    }
-}
-
-/// Cards lift a little under the pointer.
-private struct HoverLift: ViewModifier {
-    @State private var hovering = false
-
-    func body(content: Content) -> some View {
-        content
-            .scaleEffect(hovering ? 1.03 : 1)
-            .shadow(color: .black.opacity(hovering ? 0.4 : 0), radius: 15, y: 10)
-            .animation(.easeOut(duration: 0.15), value: hovering)
-            .onHover { hovering = $0 }
-    }
-}
-
 #Preview {
     NavigationStack { HomeView() }
         .environmentObject(AppSettings())
+        .environmentObject(StreamsModel())
         .frame(width: 1220, height: 900)
         .preferredColorScheme(.dark)
 }

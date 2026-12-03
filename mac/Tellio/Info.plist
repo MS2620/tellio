@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Xcode adds the name, version and other keys when it builds. -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>es</string>
+		<string>de</string>
+		<string>fr</string>
+		<string>pt-PT</string>
+		<string>pl</string>
+	</array>
+	<!-- Built-in keys. Empty means "enter your own" / feature off. -->
+	<key>TraktClientID</key>
+	<string></string>
+	<key>TMDBToken</key>
+	<string></string>
+	<key>FeedbackURL</key>
+	<string></string>
+	<key>LibraryVersions</key>
+	<string></string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- Many playlists only serve plain http -->
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+</dict>
+</plist>
