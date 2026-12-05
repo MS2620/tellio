@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform;
@@ -106,6 +107,10 @@ public sealed class MainWindow : Window
         };
 
         KeyDown += OnGlobalKeyDown;
+        // Dragging by the top strip works on every screen, including the player, setup and
+        // dialogs that cover the title bar. Buttons and other controls there handle their own
+        // presses first, so only presses on empty space move the window.
+        AddHandler(PointerPressedEvent, OnTopStripPressed, RoutingStrategies.Bubble);
         Closed += (_, _) => { _bgCts.Cancel(); _miniPlayer?.Close(); };
 
         RefreshRail();
@@ -117,6 +122,18 @@ public sealed class MainWindow : Window
         _ = TraktSync.Shared.RunAsync(a => Dispatcher.UIThread.Post(a), _bgCts.Token);
         _ = _settings.DetectAddonUsesAsync(_bgCts.Token);
         _ = UpdateChecker.Shared.CheckAsync(_bgCts.Token);
+    }
+
+    private void OnTopStripPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.Handled || WindowState == WindowState.FullScreen) return;
+        var point = e.GetCurrentPoint(_root);
+        if (!point.Properties.IsLeftButtonPressed || point.Position.Y > TitleBarHeight) return;
+        e.Handled = true;
+        if (e.ClickCount == 2)
+            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+        else
+            BeginMoveDrag(e);
     }
 
     // When maximised, Windows pushes the extended frame past the screen edge; pad it back in.
@@ -239,14 +256,6 @@ public sealed class MainWindow : Window
         searchButton.WithGridColumn(1);
         bar.Children.Add(searchButton);
 
-        bar.PointerPressed += (_, e) =>
-        {
-            if (e.Source != bar || !e.GetCurrentPoint(bar).Properties.IsLeftButtonPressed) return;
-            if (e.ClickCount == 2)
-                WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-            else
-                BeginMoveDrag(e);
-        };
         return bar;
     }
 

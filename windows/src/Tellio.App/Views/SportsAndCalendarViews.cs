@@ -545,26 +545,62 @@ public sealed class FixtureDetailView : Grid
         var (matches, maybe) = AddonSports.Sections(_addonHits);
         foreach (var g in matches.Concat(maybe))
         {
+            bool several = g.Hits.Count > 1;
             _addonsPanel.Children.Add(TellioUI.ListRowButton(
                 g.Title,
                 g.Subtitle,
                 Icons.Play,
-                onClick: () =>
-                {
-                    if (g.First.Stream.PlayableUrl is { } url)
-                    {
-                        _nav.OpenPlayer(new PlaybackRequest
-                        {
-                            Url = url,
-                            Title = g.Title,
-                            Subtitle = g.Subtitle,
-                            SourceName = g.First.AddonName,
-                            IsLive = true,
-                            HttpHeaders = g.First.Stream.RequestHeaders
-                        });
-                    }
-                }));
+                trailing: several ? L10n.T("Choose") : L10n.T("Watch"),
+                onClick: () => { if (several) ChooseSource(g); else PlayAddon(g.First, g); }));
         }
+    }
+
+    /// Several addons (or one addon with several links) have this match: pick one, as on Apple TV.
+    private void ChooseSource(AddonSportsGroup group)
+    {
+        var stack = new StackPanel { Spacing = 8 };
+        stack.Children.Add(new TextBlock
+        {
+            Text = group.Title,
+            FontSize = 20,
+            FontWeight = FontWeight.Bold,
+            Foreground = Brushes.White,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(4, 0, 4, 8)
+        });
+        for (int i = 0; i < group.Hits.Count; i++)
+        {
+            var hit = group.Hits[i];
+            stack.Children.Add(TellioUI.ListRowButton(
+                hit.ChooserLabel(i + 1),
+                hit.Channel,
+                Icons.Play,
+                onClick: () => { _nav.CloseModal(); PlayAddon(hit, group); }));
+        }
+        stack.Children.Add(TellioUI.PillButton(L10n.T("Cancel"), onClick: () => _nav.CloseModal()));
+        var card = new Border
+        {
+            Background = new SolidColorBrush(Color.FromArgb(245, 22, 26, 36)),
+            CornerRadius = new CornerRadius(22),
+            Padding = new Thickness(24),
+            Width = 480,
+            Child = new ScrollViewer { MaxHeight = 560, Content = stack }
+        };
+        _nav.OpenModal(TellioModals.WrapModal(_nav, card));
+    }
+
+    private void PlayAddon(AddonSportsHit hit, AddonSportsGroup group)
+    {
+        if (hit.Stream.PlayableUrl is not { } url) return;
+        _nav.OpenPlayer(new PlaybackRequest
+        {
+            Url = url,
+            Title = group.Title,
+            Subtitle = group.Hits.Count > 1 ? hit.ChooserLabel(group.Hits.IndexOf(hit) + 1) : group.Subtitle,
+            SourceName = hit.AddonName,
+            IsLive = true,
+            HttpHeaders = hit.Stream.RequestHeaders
+        });
     }
 }
 
