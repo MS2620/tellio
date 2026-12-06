@@ -996,40 +996,6 @@
         }
       }
     },
-    "Add an IPTV account in Settings › Connections to search channels.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Añade una cuenta IPTV en Ajustes › Conexiones para buscar canales."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Füge ein IPTV-Konto unter Einstellungen › Verbindungen hinzu, um Sender zu suchen."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajoutez un compte IPTV dans Réglages › Connexions pour rechercher des chaînes."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adicione uma conta IPTV em Definições › Ligações para pesquisar canais."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dodaj konto IPTV w Ustawienia › Połączenia, aby wyszukiwać kanały."
-          }
-        }
-      }
-    },
     "Add another account": {
       "localizations": {
         "es": {
@@ -1332,6 +1298,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dodaj token TMDB w Ustawienia › Połączenia, aby zobaczyć daty premier."
+          }
+        }
+      }
+    },
+    "Add your TMDB token or an IPTV account in Settings › Connections to search.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade tu token de TMDB o una cuenta IPTV en Ajustes › Conexiones para buscar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge dein TMDB-Token oder ein IPTV-Konto unter Einstellungen › Verbindungen hinzu, um zu suchen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez votre jeton TMDB ou un compte IPTV dans Réglages › Connexions pour rechercher."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicione o seu token TMDB ou uma conta IPTV em Definições › Ligações para pesquisar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj token TMDB lub konto IPTV w Ustawienia › Połączenia, aby wyszukiwać."
           }
         }
       }
@@ -3114,36 +3114,36 @@
         }
       }
     },
-    "Find channels by name. Films and series are coming.": {
+    "Find films, series and channels.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Busca canales por nombre. Las películas y series llegarán pronto."
+            "value": "Busca películas, series y canales."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finde Sender nach Namen. Filme und Serien folgen."
+            "value": "Finde Filme, Serien und Sender."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trouvez des chaînes par leur nom. Les films et séries arrivent bientôt."
+            "value": "Trouvez des films, des séries et des chaînes."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encontre canais pelo nome. Filmes e séries vêm a caminho."
+            "value": "Encontre filmes, séries e canais."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Znajdź kanały po nazwie. Filmy i seriale wkrótce."
+            "value": "Znajdź filmy, seriale i kanały."
           }
         }
       }

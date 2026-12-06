@@ -185,18 +185,18 @@ PLAIN = {
     "Stereo": ("Estéreo", "Stereo", "Stéréo", "Estéreo", "Stereo"),
 
     # Search
-    "Find channels by name. Films and series are coming.": (
-        "Busca canales por nombre. Las películas y series llegarán pronto.",
-        "Finde Sender nach Namen. Filme und Serien folgen.",
-        "Trouvez des chaînes par leur nom. Les films et séries arrivent bientôt.",
-        "Encontre canais pelo nome. Filmes e séries vêm a caminho.",
-        "Znajdź kanały po nazwie. Filmy i seriale wkrótce."),
-    "Add an IPTV account in Settings › Connections to search channels.": (
-        "Añade una cuenta IPTV en Ajustes › Conexiones para buscar canales.",
-        "Füge ein IPTV-Konto unter Einstellungen › Verbindungen hinzu, um Sender zu suchen.",
-        "Ajoutez un compte IPTV dans Réglages › Connexions pour rechercher des chaînes.",
-        "Adicione uma conta IPTV em Definições › Ligações para pesquisar canais.",
-        "Dodaj konto IPTV w Ustawienia › Połączenia, aby wyszukiwać kanały."),
+    "Find films, series and channels.": (
+        "Busca películas, series y canales.",
+        "Finde Filme, Serien und Sender.",
+        "Trouvez des films, des séries et des chaînes.",
+        "Encontre filmes, séries e canais.",
+        "Znajdź filmy, seriale i kanały."),
+    "Add your TMDB token or an IPTV account in Settings › Connections to search.": (
+        "Añade tu token de TMDB o una cuenta IPTV en Ajustes › Conexiones para buscar.",
+        "Füge dein TMDB-Token oder ein IPTV-Konto unter Einstellungen › Verbindungen hinzu, um zu suchen.",
+        "Ajoutez votre jeton TMDB ou un compte IPTV dans Réglages › Connexions pour rechercher.",
+        "Adicione o seu token TMDB ou uma conta IPTV em Definições › Ligações para pesquisar.",
+        "Dodaj token TMDB lub konto IPTV w Ustawienia › Połączenia, aby wyszukiwać."),
 
     # Settings
     "Done": ("Hecho", "Fertig", "OK", "Concluído", "Gotowe"),
