@@ -186,6 +186,11 @@ struct Preferences: Codable, Equatable {
     /// The language of TMDB titles and descriptions; "" follows Tellio's own language.
     var catalogueLanguage = ""
     var tmdbRegion = "GB"
+    /// Rated artwork from RPDB, when an RPDB key is set (Settings › Connections › TMDB).
+    /// Smaller RPDB plans only include posters, so backdrops start off.
+    var ratedPosters = true
+    var ratedBackdrops = false
+    var ratedOnTitlePages = false
 
     // Playback
     var audioLanguage = "en"

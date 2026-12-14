@@ -312,7 +312,7 @@ private struct AetherPlaybackView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 18) {
                 if let artwork = current.artworkURL {
-                    AsyncImage(url: artwork) { image in
+                    FallbackAsyncImage(url: artwork) { image in
                         image.resizable().aspectRatio(contentMode: .fit)
                     } placeholder: {
                         Color.clear

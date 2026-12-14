@@ -26,7 +26,7 @@ enum TopShelfPublisher {
     private static func titleCard(_ item: TMDBItem) -> TopShelfItem {
         titles[item.uid] = item
         return TopShelfItem(id: "title-\(item.uid)", title: item.displayTitle,
-                            imageURL: item.backdropURL?.absoluteString,
+                            imageURL: item.tmdbBackdropURL?.absoluteString,
                             link: "tellio://title?uid=\(encode(item.uid))")
     }
 
@@ -48,7 +48,7 @@ enum TopShelfPublisher {
             .map { entry in
                 let title = [entry.item.displayTitle, entry.episodeLabel].compactMap { $0 }.joined(separator: " · ")
                 return TopShelfItem(id: "resume-\(entry.id)", title: title,
-                                    imageURL: entry.item.backdropURL?.absoluteString,
+                                    imageURL: entry.item.tmdbBackdropURL?.absoluteString,
                                     link: "tellio://resume?key=\(encode(entry.id))",
                                     progress: entry.fraction)
             }
@@ -69,12 +69,12 @@ enum TopShelfPublisher {
             }
 
         snapshot.myList = extra != .myList ? [] : (settings?.prefs.myList ?? [])
-            .filter { $0.backdropURL != nil }
+            .filter { $0.tmdbBackdropURL != nil }
             .prefix(10)
             .map(titleCard)
 
         if snapshot.isEmpty {
-            snapshot.trending = trendingItems.filter { $0.backdropURL != nil }.map(titleCard)
+            snapshot.trending = trendingItems.filter { $0.tmdbBackdropURL != nil }.map(titleCard)
         }
 
         // Only bother tvOS when something actually changed.

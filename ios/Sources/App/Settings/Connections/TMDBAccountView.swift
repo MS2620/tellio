@@ -1,10 +1,12 @@
 import SwiftUI
 
-/// Settings › Connections › TMDB: the catalogue and artwork token, language and region.
+/// Settings › Connections › TMDB: the catalogue and artwork token, language and region, and
+/// rated artwork from RPDB.
 struct TMDBAccountView: View {
     @EnvironmentObject private var settings: AppSettings
     @State private var state: ConnectionState = .checking("Checking…")
     @State private var token = ""
+    @State private var rpdbKey = ""
     @State private var confirmingRemove = false
 
     var body: some View {
@@ -34,6 +36,25 @@ struct TMDBAccountView: View {
                                   options: LanguageOptions.regions)
             }
 
+            SettingsGroup("Rated artwork") {
+                SettingsFieldRow(title: "RPDB API key", icon: "star.square", prompt: "Not set",
+                                 secure: true, text: $rpdbKey)
+                    .onSubmit(saveRPDBKey)
+                if rpdbKey != settings.rpdbKey {
+                    Button(action: saveRPDBKey) {
+                        SettingsRowLabel(title: "Save key", icon: "checkmark")
+                    }
+                    .buttonStyle(.plain)
+                }
+                SettingsToggleRow(title: "Rated posters", icon: "rectangle.portrait", isOn: $settings.prefs.ratedPosters)
+                    .disabled(settings.rpdbKey.isEmpty)
+                SettingsToggleRow(title: "Rated backdrops", icon: "rectangle", isOn: $settings.prefs.ratedBackdrops)
+                    .disabled(settings.rpdbKey.isEmpty)
+                SettingsToggleRow(title: "Rated art on title pages", icon: "info.circle", isOn: $settings.prefs.ratedOnTitlePages)
+                    .disabled(settings.rpdbKey.isEmpty)
+            }
+            SettingsNote("Posters and backdrops with ratings on them, from ratingposterdb.com with your own API key. TMDB still provides search, title details and any image RPDB doesn't have. Smaller RPDB plans only include posters, so rated backdrops start off. Title pages keep TMDB's artwork unless you turn on rated art there too.")
+
             SettingsGroup {
                 Button {
                     Task { await check() }
@@ -48,7 +69,10 @@ struct TMDBAccountView: View {
                 }
             }
         }
-        .onAppear { token = settings.ownTmdbToken }
+        .onAppear {
+            token = settings.ownTmdbToken
+            rpdbKey = settings.rpdbKey
+        }
         .task(id: settings.tmdbToken) { await check() }
         .confirmationDialog("Remove the TMDB token?", isPresented: $confirmingRemove, titleVisibility: .visible) {
             Button("Remove token", role: .destructive) {
@@ -66,6 +90,11 @@ struct TMDBAccountView: View {
     private func saveToken() {
         settings.tmdbToken = token.trimmingCharacters(in: .whitespacesAndNewlines)
         token = settings.ownTmdbToken
+    }
+
+    private func saveRPDBKey() {
+        settings.rpdbKey = rpdbKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        rpdbKey = settings.rpdbKey
     }
 
     private func check() async {

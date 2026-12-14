@@ -282,7 +282,7 @@ private struct HeroBackdrop: View {
     var body: some View {
         ZStack(alignment: .top) {
             if let url = hero?.imageURL {
-                AsyncImage(url: url) { phase in
+                FallbackAsyncImage(url: url) { phase in
                     if let image = phase.image {
                         image.resizable().aspectRatio(contentMode: .fill)
                     } else {
@@ -544,7 +544,7 @@ struct PosterCard: View {
     }
 
     private var poster: some View {
-        AsyncImage(url: item.posterURL) { image in
+        FallbackAsyncImage(url: item.posterURL) { image in
             image.resizable().aspectRatio(contentMode: .fill)
         } placeholder: {
             ZStack {
@@ -584,7 +584,7 @@ struct BackdropCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             FocusFrame(cornerRadius: 20) {
-                AsyncImage(url: item.backdropURL) { image in
+                FallbackAsyncImage(url: item.backdropURL) { image in
                     image.resizable().aspectRatio(contentMode: .fill)
                 } placeholder: {
                     ZStack {
@@ -611,7 +611,7 @@ struct ArtTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             FocusFrame {
-                AsyncImage(url: imageURL) { image in
+                FallbackAsyncImage(url: imageURL) { image in
                     image.resizable().aspectRatio(contentMode: .fill)
                 } placeholder: {
                     ZStack {
@@ -1174,7 +1174,7 @@ private struct ContinueCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             FocusFrame(cornerRadius: 20) {
-                AsyncImage(url: card.imageURL) { image in
+                FallbackAsyncImage(url: card.imageURL) { image in
                     image.resizable().aspectRatio(contentMode: .fill)
                 } placeholder: {
                     ZStack {

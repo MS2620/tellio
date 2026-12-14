@@ -596,6 +596,10 @@ struct TMDBAccountView: View {
         return "••••" + String(token.suffix(4))
     }
 
+    private var maskedRPDBKey: String {
+        settings.rpdbKey.isEmpty ? String(localized: "Not set") : "••••" + String(settings.rpdbKey.suffix(4))
+    }
+
     var body: some View {
         ZStack {
             AppBackground()
@@ -619,6 +623,20 @@ struct TMDBAccountView: View {
                         SettingsOptionRow("Region", icon: "mappin.and.ellipse", selection: $settings.prefs.tmdbRegion,
                                           options: LanguageOptions.regions.map { ($0.code, $0.name) })
                     }
+
+                    GlassPanel("Rated artwork") {
+                        TypingRow(title: String(localized: "RPDB API key"), icon: "star.square", value: maskedRPDBKey,
+                                  initial: settings.rpdbKey, secure: true, allowsEmpty: true) { value in
+                            settings.rpdbKey = value.trimmingCharacters(in: .whitespacesAndNewlines)
+                        }
+                        SettingsToggleRow("Rated posters", icon: "rectangle.portrait", isOn: $settings.prefs.ratedPosters)
+                            .disabled(settings.rpdbKey.isEmpty)
+                        SettingsToggleRow("Rated backdrops", icon: "rectangle", isOn: $settings.prefs.ratedBackdrops)
+                            .disabled(settings.rpdbKey.isEmpty)
+                        SettingsToggleRow("Rated art on title pages", icon: "info.circle", isOn: $settings.prefs.ratedOnTitlePages)
+                            .disabled(settings.rpdbKey.isEmpty)
+                    }
+                    SettingsNote("Posters and backdrops with ratings on them, from ratingposterdb.com with your own API key. TMDB still provides search, title details and any image RPDB doesn't have. Smaller RPDB plans only include posters, so rated backdrops start off. Title pages keep TMDB's artwork unless you turn on rated art there too.")
 
                     GlassPanel {
                         Button {

@@ -138,6 +138,14 @@ final class AppSettings: ObservableObject {
     /// The token you entered yourself, if any (Settings › Connections › TMDB).
     @Published var ownTmdbToken: String { didSet { Keychain.set(ownTmdbToken, for: "tmdbToken") } }
 
+    /// Your RPDB (ratingposterdb.com) key for rated posters and backdrops; empty means off.
+    @Published var rpdbKey: String {
+        didSet {
+            Keychain.set(rpdbKey, for: "rpdbKey")
+            syncRatedArtwork()
+        }
+    }
+
     /// The token built into this copy (GitHub secret TMDB_TOKEN), if any. The build stores it
     /// scrambled ("x1:" + base64 of the token XOR-ed with `tokenMask`) so it isn't readable as
     /// plain text in the app file; a plain value (e.g. a fork's own build) still works.
@@ -206,6 +214,7 @@ final class AppSettings: ObservableObject {
     @Published var prefs: Preferences {
         didSet {
             prefs.save()
+            syncRatedArtwork()
             QualitySort.activeCategoryIDs = prefs.qualitySortCategoryIDs
             QualitySort.activeCustomNames = prefs.channelNames
             ReminderStore.leadMinutes = prefs.reminderLeadMinutes
@@ -226,6 +235,13 @@ final class AppSettings: ObservableObject {
         }
     }
 
+    /// Tells the artwork code (TMDBItem's posters and backdrops) what to use.
+    private func syncRatedArtwork() {
+        RatedArtwork.config = RatedArtwork.Config(key: rpdbKey, posters: prefs.ratedPosters,
+                                                  backdrops: prefs.ratedBackdrops,
+                                                  titlePages: prefs.ratedOnTitlePages)
+    }
+
     var tmdb: TMDBClient {
         TMDBClient(token: tmdbToken, language: prefs.catalogueLanguageInUse, region: prefs.tmdbRegion)
     }
@@ -236,6 +252,7 @@ final class AppSettings: ObservableObject {
 
     init() {
         ownTmdbToken = Keychain.string(for: "tmdbToken") ?? ""
+        rpdbKey = Keychain.string(for: "rpdbKey") ?? ""
         // Older versions stored a Real-Debrid key; Tellio no longer uses one.
         Keychain.setData(nil, for: "realDebridKey")
         let active = Keychain.codable(XtreamAccount.self, for: "xtream") ?? XtreamAccount()
@@ -254,6 +271,7 @@ final class AppSettings: ObservableObject {
         ReminderStore.remindTeamMatches = prefs.remindTeamMatches
         QualitySort.activeCategoryIDs = prefs.qualitySortCategoryIDs
         QualitySort.activeCustomNames = prefs.channelNames
+        syncRatedArtwork()
         // Anyone who already set Tellio up (before the setup screens existed) skips them.
         // A fresh install always gets setup, even with logins left in the Keychain by an
         // earlier install; its steps start filled in with them.
@@ -344,9 +362,10 @@ final class AppSettings: ObservableObject {
         return rows
     }
 
-    /// Signs out of TMDB and IPTV and removes every addon. Preferences stay.
+    /// Signs out of TMDB and IPTV, removes the RPDB key and every addon. Preferences stay.
     func deleteAllConnections() {
         tmdbToken = ""
+        rpdbKey = ""
         xtreamAccounts = []
         xtream = XtreamAccount()
         addons = []

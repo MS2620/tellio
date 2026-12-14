@@ -10,7 +10,7 @@ struct Artwork: View {
         // so its own size can't stretch the layout (a wide backdrop widened the whole page).
         Color.clear
             .overlay {
-                AsyncImage(url: url, transaction: Transaction(animation: .easeOut(duration: 0.2))) { phase in
+                FallbackAsyncImage(url: url, transaction: Transaction(animation: .easeOut(duration: 0.2))) { phase in
                     if let image = phase.image {
                         image.resizable().scaledToFill()
                     } else {

@@ -29,8 +29,8 @@ extension StreamTarget {
             overview: overview,
             kicker: String(localized: "SEASON \(season) · EPISODE \(episode)"),
             detail: name,
-            posterURL: item.posterURL,
-            backdropURL: item.backdropURL,
+            posterURL: item.pagePosterURL,
+            backdropURL: item.pageBackdropURL,
             watch: WatchContext(item: item, imdbID: imdbID, season: season, episode: episode, episodeName: name)
         )
     }
@@ -40,7 +40,7 @@ extension StreamTarget {
         StreamTarget(type: "movie", id: imdbID, title: item.displayTitle,
                      subtitle: item.year, overview: item.overview,
                      kicker: String(localized: "MOVIE"), detail: item.year,
-                     posterURL: item.posterURL, backdropURL: item.backdropURL,
+                     posterURL: item.pagePosterURL, backdropURL: item.pageBackdropURL,
                      watch: WatchContext(item: item, imdbID: imdbID))
     }
 }
@@ -103,7 +103,7 @@ struct DetailView: View {
 
     private var backdrop: some View {
         GeometryReader { geo in
-            AsyncImage(url: item.backdropURL) { image in
+            FallbackAsyncImage(url: item.pageBackdropURL) { image in
                 image.resizable().aspectRatio(contentMode: .fill)
             } placeholder: {
                 Color.black
@@ -317,7 +317,7 @@ struct DetailView: View {
                             Button {
                                 play(episode)
                             } label: {
-                                EpisodeCard(episode: episode, fallbackImage: item.backdropURL,
+                                EpisodeCard(episode: episode, fallbackImage: item.pageBackdropURL,
                                             entry: history.entry(item: item, season: episode.seasonNumber,
                                                                  episode: episode.episodeNumber))
                             }
@@ -414,7 +414,7 @@ private struct EpisodeCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            AsyncImage(url: episode.stillURL ?? fallbackImage) { image in
+            FallbackAsyncImage(url: episode.stillURL ?? fallbackImage) { image in
                 image.resizable().aspectRatio(contentMode: .fill)
             } placeholder: {
                 ZStack {
@@ -513,7 +513,7 @@ struct StreamListView: View {
     private var backdrop: some View {
         ZStack {
             Theme.base
-            AsyncImage(url: target.backdropURL) { image in
+            FallbackAsyncImage(url: target.backdropURL) { image in
                 image.resizable().aspectRatio(contentMode: .fill)
             } placeholder: {
                 Color.clear
@@ -529,7 +529,7 @@ struct StreamListView: View {
     /// The title on the left, with the quality filters.
     private var summary: some View {
         VStack(alignment: .leading, spacing: 20) {
-            AsyncImage(url: target.posterURL) { image in
+            FallbackAsyncImage(url: target.posterURL) { image in
                 image.resizable().aspectRatio(contentMode: .fill)
             } placeholder: {
                 RoundedRectangle(cornerRadius: 20).fill(Theme.glass)

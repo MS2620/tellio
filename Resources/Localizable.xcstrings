@@ -30611,6 +30611,244 @@
           }
         }
       }
+    },
+    "Rated artwork" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imágenes con valoraciones"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewertete Bilder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visuels notés"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagens com classificações"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafiki z ocenami"
+          }
+        }
+      }
+    },
+    "RPDB API key" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clave de API de RPDB"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RPDB-API-Schlüssel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clé API RPDB"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chave de API do RPDB"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klucz API RPDB"
+          }
+        }
+      }
+    },
+    "Rated posters" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pósteres con valoraciones"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewertete Poster"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiches notées"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pósteres com classificações"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plakaty z ocenami"
+          }
+        }
+      }
+    },
+    "Rated backdrops" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fondos con valoraciones"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewertete Hintergründe"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrière-plans notés"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fundos com classificações"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tła z ocenami"
+          }
+        }
+      }
+    },
+    "Save key" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar clave"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüssel speichern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer la clé"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar chave"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz klucz"
+          }
+        }
+      }
+    },
+    "Posters and backdrops with ratings on them, from ratingposterdb.com with your own API key. TMDB still provides search, title details and any image RPDB doesn't have. Smaller RPDB plans only include posters, so rated backdrops start off. Title pages keep TMDB's artwork unless you turn on rated art there too." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pósteres y fondos con las valoraciones encima, de ratingposterdb.com con tu propia clave de API. TMDB sigue ofreciendo la búsqueda, los detalles de los títulos y cualquier imagen que RPDB no tenga. Los planes más pequeños de RPDB solo incluyen pósteres, así que los fondos con valoraciones empiezan desactivados. Las páginas de los títulos mantienen las imágenes de TMDB salvo que actives también ahí las imágenes con valoraciones."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poster und Hintergründe mit Bewertungen darauf, von ratingposterdb.com mit deinem eigenen API-Schlüssel. TMDB liefert weiterhin die Suche, die Titeldetails und jedes Bild, das RPDB nicht hat. Kleinere RPDB-Tarife enthalten nur Poster, daher sind bewertete Hintergründe zunächst aus. Titelseiten behalten die Bilder von TMDB, außer du schaltest bewertete Bilder auch dort ein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des affiches et arrière-plans avec les notes affichées dessus, depuis ratingposterdb.com avec votre propre clé API. TMDB fournit toujours la recherche, les détails des titres et toute image que RPDB n'a pas. Les petites formules RPDB n'incluent que les affiches, donc les arrière-plans notés sont désactivés au départ. Les pages des titres gardent les visuels de TMDB, sauf si vous y activez aussi les visuels notés."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pósteres e fundos com as classificações por cima, do ratingposterdb.com com a sua própria chave de API. O TMDB continua a fornecer a pesquisa, os detalhes dos títulos e qualquer imagem que o RPDB não tenha. Os planos mais pequenos do RPDB só incluem pósteres, por isso os fundos com classificações começam desligados. As páginas dos títulos mantêm as imagens do TMDB, a não ser que ative também aí as imagens com classificações."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plakaty i tła z naniesionymi ocenami z ratingposterdb.com, z Twoim własnym kluczem API. TMDB nadal zapewnia wyszukiwanie, szczegóły tytułów i każdą grafikę, której RPDB nie ma. Mniejsze plany RPDB obejmują tylko plakaty, więc tła z ocenami są na początku wyłączone. Strony tytułów zachowują grafiki z TMDB, chyba że włączysz tam też grafiki z ocenami."
+          }
+        }
+      }
+    },
+    "Rated art on title pages" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imágenes con valoraciones en las páginas de títulos"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewertete Bilder auf Titelseiten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visuels notés sur les pages des titres"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagens com classificações nas páginas dos títulos"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafiki z ocenami na stronach tytułów"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

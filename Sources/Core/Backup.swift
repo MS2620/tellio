@@ -18,6 +18,8 @@ struct BackupPayload: Codable {
     var xtreamAccounts: [XtreamAccount]? = nil
     /// Match and race reminders (backups from before them don't have any).
     var matchReminders: [MatchReminder]? = nil
+    /// The RPDB key for rated artwork (backups from before it don't have one).
+    var rpdbKey: String? = nil
 }
 
 enum BackupError: LocalizedError {
@@ -92,7 +94,8 @@ final class BackupService: ObservableObject {
             trakt: TraktSync.shared.hasApp ? TraktSync.shared.backup : nil,
             parentalPIN: ParentalLock.shared.storedPIN,
             xtreamAccounts: settings.xtreamAccounts,
-            matchReminders: ReminderStore.shared.matches
+            matchReminders: ReminderStore.shared.matches,
+            rpdbKey: settings.rpdbKey.isEmpty ? nil : settings.rpdbKey
         )
         let code = String((0..<8).map { _ in Self.alphabet.randomElement()! })
         let sealed = try AES.GCM.seal(try JSONEncoder().encode(payload), using: key(code: code))
@@ -130,6 +133,7 @@ final class BackupService: ObservableObject {
         }
 
         settings.tmdbToken = payload.tmdbToken
+        if let rpdbKey = payload.rpdbKey { settings.rpdbKey = rpdbKey }
         settings.xtreamAccounts = payload.xtreamAccounts
             ?? (payload.xtream.isConfigured ? [payload.xtream] : [])
         settings.xtream = payload.xtream

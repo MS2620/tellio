@@ -21,12 +21,19 @@ struct TMDBItem: Codable, Hashable {
     var uid: String { "\(kind.rawValue)-\(id)" }
     var displayTitle: String { title ?? name ?? String(localized: "Untitled") }
     var year: String? { (releaseDate ?? firstAirDate).flatMap { $0.count >= 4 ? String($0.prefix(4)) : nil } }
-    var posterURL: URL? { posterPath.flatMap { URL(string: "https://image.tmdb.org/t/p/w342\($0)") } }
+    /// The poster to show: rated (RPDB) when that's set up, otherwise TMDB's.
+    var posterURL: URL? { RatedArtwork.poster(kind: kind, id: id, tmdb: tmdbPosterURL) }
+    var tmdbPosterURL: URL? { posterPath.flatMap { URL(string: "https://image.tmdb.org/t/p/w342\($0)") } }
     var rating: String? {
         guard let voteAverage, voteAverage > 0 else { return nil }
         return String(format: "%.1f", voteAverage)
     }
-    var backdropURL: URL? { backdropPath.flatMap { URL(string: "https://image.tmdb.org/t/p/w1280\($0)") } }
+    /// The backdrop to show: rated (RPDB) when that's set up, otherwise TMDB's.
+    var backdropURL: URL? { RatedArtwork.backdrop(kind: kind, id: id, tmdb: tmdbBackdropURL) }
+    /// The poster and backdrop for title pages: rated only if that's switched on for them too.
+    var pagePosterURL: URL? { RatedArtwork.onTitlePages ? posterURL : tmdbPosterURL }
+    var pageBackdropURL: URL? { RatedArtwork.onTitlePages ? backdropURL : tmdbBackdropURL }
+    var tmdbBackdropURL: URL? { backdropPath.flatMap { URL(string: "https://image.tmdb.org/t/p/w1280\($0)") } }
 
     /// Up to two genre names, from TMDB's fixed genre ids.
     var genreNames: [String] {

@@ -21,7 +21,7 @@ struct StreamTarget: Identifiable, Hashable {
         StreamTarget(type: "series", id: "\(imdbID):\(season):\(episode)", title: item.displayTitle,
                      subtitle: "S\(season)E\(episode) · \(name ?? String(localized: "Episode \(episode)"))",
                      kicker: String(localized: "SEASON \(season) · EPISODE \(episode)"), detail: name,
-                     posterURL: item.posterURL, backdropURL: item.backdropURL,
+                     posterURL: item.pagePosterURL, backdropURL: item.pageBackdropURL,
                      watch: WatchContext(item: item, imdbID: imdbID, season: season, episode: episode,
                                          episodeName: name))
     }
@@ -29,7 +29,7 @@ struct StreamTarget: Identifiable, Hashable {
     static func movie(item: TMDBItem, imdbID: String) -> StreamTarget {
         StreamTarget(type: "movie", id: imdbID, title: item.displayTitle, subtitle: item.year,
                      kicker: ["FILM", item.year].compactMap { $0 }.joined(separator: " · "), detail: nil,
-                     posterURL: item.posterURL, backdropURL: item.backdropURL,
+                     posterURL: item.pagePosterURL, backdropURL: item.pageBackdropURL,
                      watch: WatchContext(item: item, imdbID: imdbID))
     }
 }

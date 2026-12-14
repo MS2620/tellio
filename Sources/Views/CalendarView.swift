@@ -182,7 +182,7 @@ private struct CalendarEpisodeCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             FocusFrame(cornerRadius: 20) {
-                AsyncImage(url: entry.episode.stillURL ?? entry.show.backdropURL) { image in
+                FallbackAsyncImage(url: entry.episode.stillURL ?? entry.show.backdropURL) { image in
                     image.resizable().aspectRatio(contentMode: .fill)
                 } placeholder: {
                     ZStack {

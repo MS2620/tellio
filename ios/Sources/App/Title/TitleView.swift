@@ -121,7 +121,7 @@ struct TitleView: View {
     }
 
     private var backdrop: some View {
-        Artwork(url: item.backdropURL ?? item.posterURL)
+        Artwork(url: item.pageBackdropURL ?? item.pagePosterURL)
             .frame(maxWidth: .infinity)
             .frame(height: 300)
             .clipped()
