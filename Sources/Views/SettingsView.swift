@@ -7,7 +7,7 @@ struct SettingsView: View {
     @State private var language = AppLanguage.chosen
 
     var body: some View {
-        NavigationStack {
+        TabPage {
             SettingsPage("Settings") {
                 GlassPanel("Media") {
                     SettingsLinkRow("Connections", icon: "link") { ConnectionsView() }

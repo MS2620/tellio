@@ -469,6 +469,7 @@ struct StreamListView: View {
     @State private var addonsRemaining = 0
     @State private var status: String?
     @State private var playback: PlaybackRequest?
+    @FocusState private var focusedStream: FoundStream.ID?
 
     /// The quality filter: nil shows everything.
     @State private var filter: StreamQuality?
@@ -498,13 +499,17 @@ struct StreamListView: View {
                 list
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .pinPrompt($askingPIN) {
-                        Task { await search() }
+                        loading = true
                     }
             }
             .padding(.horizontal, 90)
             .padding(.top, 70)
         }
-        .task { await search() }
+        // Keep the search tied to this page, including a retry after the PIN.
+        // Returning from playback mustn't start another search and autoplay.
+        .task(id: loading) {
+            if loading { await search() }
+        }
         .fullScreenCover(item: $playback) { request in
             PlayerView(request: request).ignoresSafeArea()
         }
@@ -590,6 +595,8 @@ struct StreamListView: View {
                 ProgressView(String(localized: "Searching \(searchedAddons.count) addons…"))
                     .frame(maxWidth: .infinity)
                     .padding(.top, 80)
+                    .focusable()
+                    .focusEffectDisabled()
             } else if results.isEmpty {
                 Text(settings.addons.isEmpty
                      ? "No addons yet. Add a Stremio addon in Settings › Connections."
@@ -598,6 +605,8 @@ struct StreamListView: View {
                         : "No playable streams found.")
                     .font(.system(size: 30, weight: .bold))
                     .padding(.top, 40)
+                    .focusable(lockedAddons == 0)
+                    .focusEffectDisabled()
             } else {
                 Text(String(localized: "\(results.count) streams from \(addonCount) addons").uppercased())
                     .font(.system(size: 22, weight: .bold))
@@ -631,12 +640,18 @@ struct StreamListView: View {
                                 StreamCard(result: result)
                             }
                             .buttonStyle(PlainPressStyle())
+                            .focused($focusedStream, equals: result.id)
                         }
                     }
                     .padding(.vertical, 20)
                     .padding(.horizontal, 10)
                 }
                 .scrollClipDisabled()
+                // Focus when the list first appears. Later addons can re-sort
+                // it without moving focus away from the user's choice.
+                .onAppear {
+                    if focusedStream == nil { focusedStream = shown.first?.id }
+                }
             }
         }
     }
@@ -647,7 +662,7 @@ struct StreamListView: View {
     }
 
     private func search() async {
-        loading = true
+        status = nil
         let addons = searchedAddons
         lockedAddons = addons.filter { ParentalLock.shared.isLocked(addon: $0, prefs: settings.prefs) }.count
         var found: [FoundStream] = []
@@ -667,6 +682,7 @@ struct StreamListView: View {
                 }
             }
             for await (name, streams) in group {
+                guard !Task.isCancelled else { return }
                 if let streams {
                     found += streams.map { FoundStream(addonName: name, stream: $0) }
                 } else {
@@ -678,11 +694,12 @@ struct StreamListView: View {
             }
         }
 
+        // Back can dismiss this page while addons are still answering.
+        guard !Task.isCancelled else { return }
         // Only direct links can be played; torrent-only results are left out.
         let playable = found.filter { $0.stream.playableURL != nil }
         let skipped = found.count - playable.count
         results = arrange(playable)
-        loading = false
         var notes: [String] = []
         if !failures.isEmpty { notes.append(String(localized: "Failed to reach: \(failures.joined(separator: ", "))")) }
         if skipped > 0 {
@@ -693,6 +710,7 @@ struct StreamListView: View {
         if settings.prefs.autoPlayFirstStream, let first = results.first {
             await play(first)
         }
+        loading = false
     }
 
     /// Applies the resolution limit and sort order from Settings → Streams.

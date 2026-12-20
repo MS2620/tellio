@@ -170,8 +170,17 @@ struct TMDBClient {
     }
 
     func discover(_ type: MediaType, genre: Int) async throws -> [TMDBItem] {
+        try await discover(type, genres: [genre])
+    }
+
+    /// TMDB's Kids genre is TV-only. For films, require both Family and Animation.
+    func children(_ type: MediaType) async throws -> [TMDBItem] {
+        try await discover(type, genres: type == .movie ? [10751, 16] : [10762])
+    }
+
+    private func discover(_ type: MediaType, genres: [Int]) async throws -> [TMDBItem] {
         try await list("discover/\(type.rawValue)", type: type, [
-            "with_genres": String(genre),
+            "with_genres": genres.map(String.init).joined(separator: ","),
             "sort_by": "popularity.desc",
             "include_adult": "false",
         ])

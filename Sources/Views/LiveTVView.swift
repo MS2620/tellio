@@ -172,9 +172,13 @@ struct LiveTVView: View {
             if !settings.xtream.isConfigured {
                 ContentUnavailableView("Add your IPTV login", systemImage: "tv",
                                        description: Text("Open Settings → Connections and enter your Xtream Codes server, username and password."))
+                    .focusable()
+                    .focusEffectDisabled()
             } else if let error {
                 ContentUnavailableView("Couldn't load channels", systemImage: "exclamationmark.triangle",
                                        description: Text(error))
+                    .focusable()
+                    .focusEffectDisabled()
             } else {
                 HStack(alignment: .top, spacing: 30) {
                     // Focus sections let Right / Left jump between the groups and the

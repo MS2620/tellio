@@ -27,7 +27,7 @@ struct SearchView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        TabPage {
             HStack(alignment: .top, spacing: 60) {
                 keyboard
                     .frame(width: 480)
@@ -42,9 +42,6 @@ struct SearchView: View {
             .padding(.leading, 90)
             .padding(.top, 20)
             .background(AppBackground())
-            .navigationDestination(for: TMDBItem.self) { item in
-                DetailView(item: item)
-            }
             .task(id: settings.tmdbToken) { await loadTrending() }
             .task(id: trimmed) { await search() }
             .fullScreenCover(item: $playback) { request in

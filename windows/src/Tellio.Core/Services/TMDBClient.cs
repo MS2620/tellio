@@ -112,12 +112,19 @@ public sealed class TMDBClient(string token, string language = "", string region
         return page.Results.Select(i => i with { MediaType = kind }).ToList();
     }
 
-    public Task<List<TMDBItem>> DiscoverAsync(MediaType type, int genre, CancellationToken ct = default)
+    public Task<List<TMDBItem>> DiscoverAsync(MediaType type, int genre, CancellationToken ct = default) =>
+        DiscoverAsync(type, [genre], ct);
+
+    // TMDB's Kids genre is TV-only. For films, require both Family and Animation.
+    public Task<List<TMDBItem>> ChildrenAsync(MediaType type, CancellationToken ct = default) =>
+        DiscoverAsync(type, type == MediaType.Movie ? [10751, 16] : [10762], ct);
+
+    private Task<List<TMDBItem>> DiscoverAsync(MediaType type, int[] genres, CancellationToken ct)
     {
         var kind = type == MediaType.Movie ? "movie" : "tv";
         return ListAsync($"discover/{kind}", type, new Dictionary<string, string>
         {
-            ["with_genres"] = genre.ToString(),
+            ["with_genres"] = string.Join(",", genres),
             ["sort_by"] = "popularity.desc",
             ["include_adult"] = "false",
         }, ct);

@@ -467,5 +467,6 @@ extension View {
     func focusRow() -> some View {
         frame(maxWidth: .infinity, alignment: .leading)
             .focusSection()
+            .preference(key: HasFocusRow.self, value: true)
     }
 }

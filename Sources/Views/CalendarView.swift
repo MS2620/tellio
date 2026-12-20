@@ -32,7 +32,7 @@ struct CalendarView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        TabPage(rowsOnly: true) {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 36) {
                     VStack(alignment: .leading, spacing: 8) {
@@ -67,9 +67,6 @@ struct CalendarView: View {
                 .padding(.bottom, 60)
             }
             .background(AppBackground())
-            .navigationDestination(for: TMDBItem.self) { item in
-                DetailView(item: item)
-            }
             .task(id: loadKey) { await load() }
         }
     }

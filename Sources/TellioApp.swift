@@ -41,8 +41,20 @@ struct RootView: View {
         deepLink = .match(fixture)
     }
 
+    // Keep the tab bar on the first screen only. A pushed page then owns Back
+    // even before its first button appears (for example, while finding streams).
+    private var navigation: some View {
+        NavigationStack {
+            tabs
+                .navigationDestination(for: TMDBItem.self) { DetailView(item: $0) }
+                .navigationDestination(for: Fixture.self) { FixtureDetailView(fixture: $0) }
+                .navigationDestination(for: StreamTarget.self) { StreamListView(target: $0) }
+                .navigationDestination(for: XtreamSeries.self) { ProviderSeriesView(series: $0) }
+        }
+    }
+
     var body: some View {
-        tabs
+        navigation
             // Reminders slide in over every tab; the player shows its own while it's open.
             .overlay {
                 if !player.isPresentingPlayer {
@@ -118,7 +130,7 @@ struct RootView: View {
                 CatalogView(mode: .series)
             }
             Tab(String(localized: "tab.liveTV", defaultValue: "Live TV", comment: "Tab bar: keep it short, or the icon tabs are pushed off the bar"), systemImage: "antenna.radiowaves.left.and.right", value: AppTab.live) {
-                LiveTVView()
+                TabPage { LiveTVView() }
             }
             // Sports, Calendar, Search and Settings show only their icon, which keeps the bar on one line.
             // The text tabs have their own short translations (tab.*) for the same reason.

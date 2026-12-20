@@ -31,7 +31,7 @@ struct SportsView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        TabPage {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 36) {
                     HStack(spacing: 18) {
@@ -132,9 +132,6 @@ struct SportsView: View {
             .task(id: loadKey) { await load() }
             .task(id: competitionsKey) { await loadCompetitions() }
             .task { await liveScores.run() }
-            .navigationDestination(for: Fixture.self) { fixture in
-                FixtureDetailView(fixture: fixture)
-            }
         }
     }
 

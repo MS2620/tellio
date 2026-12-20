@@ -45,7 +45,7 @@ public sealed class CatalogView : Grid
     [
         ("Drama", 18), ("Comedy", 35), ("Crime", 80), ("Action & Adventure", 10759),
         ("Sci-Fi & Fantasy", 10765), ("Mystery", 9648), ("Animation", 16),
-        ("Documentary", 99), ("Reality", 10764), ("Kids", 10762)
+        ("Documentary", 99), ("Reality", 10764)
     ];
 
     public CatalogView(NavigationCoordinator nav, Mode mode)
@@ -257,6 +257,7 @@ public sealed class CatalogView : Grid
         {
             fetchList.Add((L10n.T("Trending Movies"), () => tmdb.TrendingAsync(MediaType.Movie)));
             fetchList.Add((L10n.T("Popular"), () => tmdb.PopularAsync(MediaType.Movie)));
+            fetchList.Add((L10n.T("Children"), () => tmdb.ChildrenAsync(MediaType.Movie)));
             fetchList.Add((L10n.T("Now Playing"), () => tmdb.ListAsync("movie/now_playing", MediaType.Movie)));
             fetchList.Add((L10n.T("Upcoming"), () => tmdb.ListAsync("movie/upcoming", MediaType.Movie)));
             fetchList.Add((L10n.T("Top Rated"), () => tmdb.ListAsync("movie/top_rated", MediaType.Movie)));
@@ -267,6 +268,7 @@ public sealed class CatalogView : Grid
         {
             fetchList.Add((L10n.T("Trending Series"), () => tmdb.TrendingAsync(MediaType.Tv)));
             fetchList.Add((L10n.T("Popular"), () => tmdb.PopularAsync(MediaType.Tv)));
+            fetchList.Add((L10n.T("Children"), () => tmdb.ChildrenAsync(MediaType.Tv)));
             fetchList.Add((L10n.T("Airing Today"), () => tmdb.ListAsync("tv/airing_today", MediaType.Tv)));
             fetchList.Add((L10n.T("On The Air"), () => tmdb.ListAsync("tv/on_the_air", MediaType.Tv)));
             fetchList.Add((L10n.T("Top Rated"), () => tmdb.ListAsync("tv/top_rated", MediaType.Tv)));
@@ -372,6 +374,7 @@ public sealed class CatalogView : Grid
 
             TryAddTmdbRow(L10n.T("Trending Movies"), false, true);
             TryAddTmdbRow(L10n.T("Popular"), false, false);
+            TryAddTmdbRow(L10n.T("Children"), false, false);
             TryAddTmdbRow(L10n.T("Now Playing"), true, false);
             TryAddTmdbRow(L10n.T("Upcoming"), false, false);
             TryAddTmdbRow(L10n.T("Top Rated"), false, false);
@@ -384,6 +387,7 @@ public sealed class CatalogView : Grid
 
             TryAddTmdbRow(L10n.T("Trending Series"), false, true);
             TryAddTmdbRow(L10n.T("Popular"), false, false);
+            TryAddTmdbRow(L10n.T("Children"), false, false);
             TryAddTmdbRow(L10n.T("Airing Today"), true, false);
             TryAddTmdbRow(L10n.T("On The Air"), false, false);
             TryAddTmdbRow(L10n.T("Top Rated"), false, false);

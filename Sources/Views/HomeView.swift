@@ -39,7 +39,7 @@ enum Catalog {
     private static let seriesGenres: [(String, Int)] = [
         (String(localized: "Drama"), 18), (String(localized: "Comedy"), 35), (String(localized: "Crime"), 80), (String(localized: "Action & Adventure"), 10759),
         (String(localized: "Sci-Fi & Fantasy"), 10765), (String(localized: "Mystery"), 9648), (String(localized: "Animation"), 16),
-        (String(localized: "Documentary"), 99), (String(localized: "Reality"), 10764), (String(localized: "Kids"), 10762),
+        (String(localized: "Documentary"), 99), (String(localized: "Reality"), 10764),
     ]
 
     static let trendingMovies = CatalogSection(id: String(localized: "Trending Movies"), style: .ranked) { try await $0.trending(.movie) }
@@ -47,6 +47,7 @@ enum Catalog {
 
     static let movies: [CatalogSection] = [
         CatalogSection(id: String(localized: "Popular")) { try await $0.popular(.movie) },
+        CatalogSection(id: String(localized: "Children")) { try await $0.children(.movie) },
         CatalogSection(id: String(localized: "Now Playing"), style: .landscape) { try await $0.list("movie/now_playing", type: .movie) },
         CatalogSection(id: String(localized: "Upcoming")) { try await $0.list("movie/upcoming", type: .movie) },
         CatalogSection(id: String(localized: "Top Rated")) { try await $0.list("movie/top_rated", type: .movie) },
@@ -56,6 +57,7 @@ enum Catalog {
 
     static let series: [CatalogSection] = [
         CatalogSection(id: String(localized: "Popular")) { try await $0.popular(.tv) },
+        CatalogSection(id: String(localized: "Children")) { try await $0.children(.tv) },
         CatalogSection(id: String(localized: "Airing Today"), style: .landscape) { try await $0.list("tv/airing_today", type: .tv) },
         CatalogSection(id: String(localized: "On The Air")) { try await $0.list("tv/on_the_air", type: .tv) },
         CatalogSection(id: String(localized: "Top Rated")) { try await $0.list("tv/top_rated", type: .tv) },
@@ -106,7 +108,7 @@ struct CatalogView: View {
     private static let heroHeight: CGFloat = 590
 
     var body: some View {
-        NavigationStack {
+        TabPage(rowsOnly: true) {
             ZStack(alignment: .top) {
                 Theme.base.ignoresSafeArea()
 
@@ -133,18 +135,6 @@ struct CatalogView: View {
                     }
                     .ignoresSafeArea()
                 }
-            }
-            .navigationDestination(for: TMDBItem.self) { item in
-                DetailView(item: item)
-            }
-            .navigationDestination(for: Fixture.self) { fixture in
-                FixtureDetailView(fixture: fixture)
-            }
-            .navigationDestination(for: StreamTarget.self) { target in
-                StreamListView(target: target)
-            }
-            .navigationDestination(for: XtreamSeries.self) { series in
-                ProviderSeriesView(series: series)
             }
             .task(id: defaultHeroKey) { await showFirstItem() }
             .task(id: pending?.key) {

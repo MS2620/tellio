@@ -42,12 +42,13 @@ enum Catalog {
     private static let seriesGenres: [(String, Int)] = [
         ("Drama", 18), ("Comedy", 35), ("Crime", 80), ("Action & Adventure", 10759),
         ("Sci-Fi & Fantasy", 10765), ("Mystery", 9648), ("Animation", 16),
-        ("Documentary", 99), ("Reality", 10764), ("Kids", 10762),
+        ("Documentary", 99), ("Reality", 10764),
     ]
 
     static let movies: [CatalogSection] = [
         CatalogSection(id: "Trending Movies", style: .landscape) { try await $0.trending(.movie) },
         CatalogSection(id: "Popular") { try await $0.popular(.movie) },
+        CatalogSection(id: "Children") { try await $0.children(.movie) },
         CatalogSection(id: "Now Playing", style: .landscape) { try await $0.list("movie/now_playing", type: .movie) },
         CatalogSection(id: "Upcoming") { try await $0.list("movie/upcoming", type: .movie) },
         CatalogSection(id: "Top Rated") { try await $0.list("movie/top_rated", type: .movie) },
@@ -58,6 +59,7 @@ enum Catalog {
     static let series: [CatalogSection] = [
         CatalogSection(id: "Trending Series", style: .landscape) { try await $0.trending(.tv) },
         CatalogSection(id: "Popular") { try await $0.popular(.tv) },
+        CatalogSection(id: "Children") { try await $0.children(.tv) },
         CatalogSection(id: "Airing Today", style: .landscape) { try await $0.list("tv/airing_today", type: .tv) },
         CatalogSection(id: "On The Air") { try await $0.list("tv/on_the_air", type: .tv) },
         CatalogSection(id: "Top Rated") { try await $0.list("tv/top_rated", type: .tv) },
