@@ -443,14 +443,18 @@ struct RailView: View {
     let inset: CGFloat
     let onFocus: ((TMDBItem) -> Void)?
 
+    /// Search can move directly from the text field to a particular poster.
+    private let itemFocus: FocusState<String?>.Binding?
     @FocusState private var focusedID: String?
 
     init(title: String, items: [TMDBItem], style: RailStyle = .poster, inset: CGFloat = 90,
+         itemFocus: FocusState<String?>.Binding? = nil,
          onFocus: ((TMDBItem) -> Void)? = nil) {
         self.title = title
         self.items = items
         self.style = style
         self.inset = inset
+        self.itemFocus = itemFocus
         self.onFocus = onFocus
     }
 
@@ -473,6 +477,7 @@ struct RailView: View {
     }
 
     var body: some View {
+        let focus = itemFocus ?? $focusedID
         Group {
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: 40) {
@@ -482,7 +487,7 @@ struct RailView: View {
                                 .padding(.top, RowLayout.titleSpace)
                         }
                         .buttonStyle(PlainPressStyle())
-                        .focused($focusedID, equals: item.uid)
+                        .focused(focus, equals: item.uid)
                         .contextMenu { WatchedMenuItems(item: item) }
                     }
                 }
@@ -495,7 +500,7 @@ struct RailView: View {
                 RowTitle(text: title, inset: inset)
             }
         }
-        .onChange(of: focusedID) { _, id in
+        .onChange(of: focus.wrappedValue) { _, id in
             guard let id, let item = items.first(where: { $0.uid == id }) else { return }
             onFocus?(item)
         }

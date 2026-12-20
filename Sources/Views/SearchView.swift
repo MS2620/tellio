@@ -12,8 +12,12 @@ struct SearchView: View {
     @State private var channels: [XtreamChannel] = []
     @State private var trendingMovies: [TMDBItem] = []
     @State private var trendingSeries: [TMDBItem] = []
-    @State private var searching = false
+    @State private var resultsQuery = ""
+    @State private var submittedQuery: String?
     @State private var playback: PlaybackRequest?
+    @FocusState private var fieldFocused: Bool
+    @FocusState private var focusedTitle: String?
+    @FocusState private var focusedChannel: Int?
 
     private static let letters: [String] = "abcdefghijklmnopqrstuvwxyz".map { String($0) }
     private static let digits: [String] = "1234567890".map { String($0) } + ["-", "'", "&", ":", ".", "!"]
@@ -26,27 +30,57 @@ struct SearchView: View {
         !movies.isEmpty || !series.isEmpty || !channels.isEmpty
     }
 
-    var body: some View {
-        TabPage {
-            HStack(alignment: .top, spacing: 60) {
-                keyboard
-                    .frame(width: 480)
+    private var submittedResultsReady: Bool {
+        submittedQuery == trimmed && resultsQuery == trimmed
+    }
 
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 30) {
-                        results
-                    }
-                    .padding(.bottom, 60)
+    var body: some View {
+        HStack(alignment: .top, spacing: 60) {
+            // Give Left and Right a full-height target even when a key and
+            // the nearest poster don't line up.
+            keyboard
+                .frame(width: 480)
+                .frame(maxHeight: .infinity, alignment: .topLeading)
+                .focusSection()
+
+            ScrollView {
+                // Keep all three possible rows available for focus. Each row
+                // still loads its posters or channel tiles lazily.
+                VStack(alignment: .leading, spacing: 30) {
+                    results
                 }
+                .padding(.bottom, 60)
             }
-            .padding(.leading, 90)
-            .padding(.top, 20)
-            .background(AppBackground())
-            .task(id: settings.tmdbToken) { await loadTrending() }
-            .task(id: trimmed) { await search() }
-            .fullScreenCover(item: $playback) { request in
-                PlayerView(request: request).ignoresSafeArea()
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .focusSection()
+        }
+        .padding(.leading, 90)
+        .padding(.top, 20)
+        .background(AppBackground())
+        .task {
+            await Task.yield()
+            guard !Task.isCancelled, trimmed.isEmpty else { return }
+            fieldFocused = true
+        }
+        .task(id: settings.tmdbToken) { await loadTrending() }
+        .task(id: trimmed) { await search() }
+        .task(id: submittedResultsReady) {
+            // Only an explicit submission should move focus. Typing another
+            // letter must leave the remote on the keyboard.
+            guard submittedResultsReady else { return }
+            await Task.yield()
+            guard !Task.isCancelled, submittedResultsReady else { return }
+            submittedQuery = nil
+            if let first = movies.first ?? series.first {
+                focusedTitle = first.uid
+            } else if let first = channels.first {
+                focusedChannel = first.id
+            } else {
+                fieldFocused = true
             }
+        }
+        .fullScreenCover(item: $playback) { request in
+            PlayerView(request: request).ignoresSafeArea()
         }
     }
 
@@ -56,6 +90,11 @@ struct SearchView: View {
         VStack(alignment: .leading, spacing: 18) {
             TextField("Search channels, movies and series", text: $query)
                 .autocorrectionDisabled()
+                .focused($fieldFocused)
+                .submitLabel(.search)
+                .onSubmit {
+                    if trimmed.count >= 2 { submittedQuery = trimmed }
+                }
 
             HStack(spacing: 12) {
                 Button {
@@ -70,6 +109,15 @@ struct SearchView: View {
                     PillLabel(title: "123", selected: numbers)
                 }
                 .buttonStyle(PlainPressStyle())
+                if trimmed.count >= 2 {
+                    Button {
+                        submittedQuery = trimmed
+                    } label: {
+                        PillLabel(title: String(localized: "Results"), icon: "arrow.right")
+                    }
+                    .buttonStyle(PlainPressStyle())
+                    .disabled(resultsQuery == trimmed && !hasResults)
+                }
             }
 
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(72), spacing: 8), count: 6),
@@ -120,6 +168,7 @@ struct SearchView: View {
                             ForEach(settings.prefs.recentSearches, id: \.self) { recent in
                                 Button {
                                     query = recent
+                                    submittedQuery = recent
                                 } label: {
                                     PillLabel(title: recent, selected: true)
                                 }
@@ -144,14 +193,18 @@ struct SearchView: View {
             if !trendingSeries.isEmpty {
                 RailView(title: String(localized: "Trending Series"), items: trendingSeries, inset: 0)
             }
-        } else if hasResults {
-            if !movies.isEmpty { RailView(title: String(localized: "Movies"), items: movies, inset: 0) }
-            if !series.isEmpty { RailView(title: String(localized: "Series"), items: series, inset: 0) }
-            if !channels.isEmpty { channelRow }
-        } else if searching {
+        } else if resultsQuery != trimmed {
             ProgressView()
                 .frame(maxWidth: .infinity)
                 .padding(.top, 60)
+        } else if hasResults {
+            if !movies.isEmpty {
+                RailView(title: String(localized: "Movies"), items: movies, inset: 0, itemFocus: $focusedTitle)
+            }
+            if !series.isEmpty {
+                RailView(title: String(localized: "Series"), items: series, inset: 0, itemFocus: $focusedTitle)
+            }
+            if !channels.isEmpty { channelRow }
         } else {
             Text("No results for “\(trimmed)”")
                 .foregroundStyle(.white.opacity(0.7))
@@ -173,6 +226,7 @@ struct SearchView: View {
                             ChannelTile(channel: channel)
                         }
                         .buttonStyle(PlainPressStyle())
+                        .focused($focusedChannel, equals: channel.id)
                     }
                 }
                 .padding(.vertical, 30)
@@ -195,15 +249,15 @@ struct SearchView: View {
 
     private func search() async {
         let text = trimmed
+        if submittedQuery != text { submittedQuery = nil }
         // Clearing (or a single letter) empties the old results straight away.
         guard text.count >= 2 else {
             movies = []
             series = []
             channels = []
-            searching = false
+            resultsQuery = ""
             return
         }
-        searching = true
         // Debounce typing; a newer keystroke cancels this task.
         try? await Task.sleep(for: .milliseconds(350))
         guard !Task.isCancelled else { return }
@@ -217,7 +271,7 @@ struct SearchView: View {
         movies = items.filter { $0.kind == .movie }
         series = items.filter { $0.kind == .tv }
         channels = foundChannels
-        searching = false
+        resultsQuery = text
 
         // Remember searches that found something, once typing has stopped.
         guard hasResults, text.count >= 3 else { return }
