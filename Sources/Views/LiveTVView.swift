@@ -39,6 +39,8 @@ struct LiveTVView: View {
     @State private var windowStart = LiveTVView.halfHourFloor(Date())
     @State private var now = Date()
     @FocusState private var focusedCell: String?
+    /// The focused layout button or group, or the message shown instead of them.
+    @FocusState private var sidebarFocus: String?
     @State private var reminderPrompt: ReminderPromptItem?
     @ObservedObject private var reminders = ReminderStore.shared
     @ObservedObject private var parental = ParentalLock.shared
@@ -58,6 +60,8 @@ struct LiveTVView: View {
     private static let recentID = "__recent"
     private static let searchID = "__search"
     private static let folderPrefix = "folder:"
+    private static let messageID = "__message"
+    private static func layoutID(_ layout: LiveLayout) -> String { "__layout:\(layout)" }
     /// The guide builds every row up front, so very large groups are capped.
     private static let guideRowLimit = 200
     /// Listings are downloaded for this many channels per group.
@@ -174,11 +178,13 @@ struct LiveTVView: View {
                                        description: Text("Open Settings → Connections and enter your Xtream Codes server, username and password."))
                     .focusable()
                     .focusEffectDisabled()
+                    .focused($sidebarFocus, equals: Self.messageID)
             } else if let error {
                 ContentUnavailableView("Couldn't load channels", systemImage: "exclamationmark.triangle",
                                        description: Text(error))
                     .focusable()
                     .focusEffectDisabled()
+                    .focused($sidebarFocus, equals: Self.messageID)
             } else {
                 HStack(alignment: .top, spacing: 30) {
                     // Focus sections let Right / Left jump between the groups and the
@@ -230,6 +236,7 @@ struct LiveTVView: View {
                 if floor > windowStart { windowStart = floor }
             }
         }
+        .task { await enterPage() }
         .onAppear { onScreen = true }
         .onDisappear { onScreen = false }
         .onChange(of: focusedCell) { _, id in
@@ -238,6 +245,17 @@ struct LiveTVView: View {
         .fullScreenCover(item: $playback) { request in
             PlayerView(request: request).ignoresSafeArea()
         }
+    }
+
+    /// Moves into the page when the tab opens. This focuses one button instead of using
+    /// TabPage, whose page-wide focus section got the remote stuck here: the groups and
+    /// the channels already have their own.
+    private func enterPage() async {
+        // Let tvOS restore the previous focus first, for example after the player closes.
+        await Task.yield()
+        guard !Task.isCancelled, focusedCell == nil, sidebarFocus == nil else { return }
+        let showsMessage = !settings.xtream.isConfigured || error != nil
+        sidebarFocus = showsMessage ? Self.messageID : Self.layoutID(prefs.liveLayout)
     }
 
     // MARK: - Sidebar
@@ -272,6 +290,7 @@ struct LiveTVView: View {
                                   selected: prefs.liveLayout == layout)
                     }
                     .buttonStyle(PlainPressStyle())
+                    .focused($sidebarFocus, equals: Self.layoutID(layout))
                 }
             }
 
@@ -284,6 +303,7 @@ struct LiveTVView: View {
                             ListRowLabel(title: group.name, icon: group.icon, selected: group.id == selectedID)
                         }
                         .buttonStyle(PlainPressStyle())
+                        .focused($sidebarFocus, equals: group.id)
                     }
                 }
                 .padding(.vertical, 10)

@@ -130,7 +130,7 @@ struct RootView: View {
                 CatalogView(mode: .series)
             }
             Tab(String(localized: "tab.liveTV", defaultValue: "Live TV", comment: "Tab bar: keep it short, or the icon tabs are pushed off the bar"), systemImage: "antenna.radiowaves.left.and.right", value: AppTab.live) {
-                TabPage { LiveTVView() }
+                LiveTVView()
             }
             // Sports, Calendar, Search and Settings show only their icon, which keeps the bar on one line.
             // The text tabs have their own short translations (tab.*) for the same reason.
